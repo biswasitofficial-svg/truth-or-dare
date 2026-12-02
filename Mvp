@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truth or Dare ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:#fff;
+ font-family:Arial,sans-serif;
+ background:radial-gradient(circle at top,#50101f,#160910 55%,#090609);
+}
+main{max-width:480px;margin:auto;padding:28px 20px}
+header{text-align:center;padding:30px 0}
+.logo{font-size:42px;color:#ff3155}
+h1{font-size:36px;letter-spacing:2px;margin:10px 0}
+h1 span{color:#ff3155}
+.sub{color:#c5aeb5;font-size:14px}
+.card{
+ background:#21121a;border:1px solid #572333;
+ border-radius:22px;padding:22px;margin:18px 0;
+ box-shadow:0 12px 35px #0005;
+}
+h2{font-size:19px;margin-top:0}
+input,textarea{
+ width:100%;padding:14px;margin:9px 0;
+ border-radius:12px;border:1px solid #613044;
+ background:#100b10;color:white;font-size:15px;
+}
+textarea{min-height:100px}
+button{
+ width:100%;padding:15px;border:0;border-radius:12px;
+ background:linear-gradient(100deg,#e51e48,#a50e36);
+ color:white;font-weight:bold;font-size:15px;
+ margin:7px 0;cursor:pointer;
+}
+button.secondary{background:#39202c;border:1px solid #673447}
+button.truth{background:linear-gradient(100deg,#b52c57,#e34b79)}
+button.dare{background:linear-gradient(100deg,#e51e48,#ff713d)}
+button:active{transform:scale(.98)}
+.hidden{display:none}
+.tag{color:#ff7794;font-size:12px;letter-spacing:2px}
+.question{font-size:24px;line-height:1.5;text-align:center;padding:20px 0}
+.heart{text-align:center;font-size:25px;letter-spacing:8px;color:#ff3155}
+.small{text-align:center;color:#bba7ae;font-size:12px;line-height:1.6}
+.row{display:flex;gap:10px}
+.row button{flex:1}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="logo">♥</div>
+ <div class="tag">A GAME FOR TWO HEARTS</div>
+ <h1>TRUTH <span>OR</span> DARE</h1>
+ <p class="sub">A little romance. A little mystery.</p>
+ <div class="heart">♥ ♥ ♥</div>
+</header>
+
+<section id="home">
+ <div class="card">
+  <h2>💕 Create Your Private Room</h2>
+  <input id="host" placeholder="Your name">
+  <button onclick="createRoom()">CREATE GAME ROOM</button>
+ </div>
+ <div class="card">
+  <h2>💌 Join Your Partner</h2>
+  <input id="code" placeholder="Enter invitation code">
+  <input id="guest" placeholder="Your name">
+  <button class="secondary" onclick="joinRoom()">JOIN ROOM</button>
+ </div>
+ <p class="small">Made for two people, wherever they are.</p>
+</section>
+
+<section id="game" class="hidden">
+ <div class="card">
+  <div class="tag">YOUR PRIVATE ROOM</div>
+  <h2 id="roomName">Room</h2>
+  <p id="players" class="sub"></p>
+  <input id="invite" readonly>
+  <button class="secondary" onclick="copyLink()">COPY INVITE LINK</button>
+ </div>
+
+ <div id="hostPanel" class="card hidden">
+  <h2>🔒 Secret Dare Settings</h2>
+  <p class="sub">Only you can manage these challenges.</p>
+  <textarea id="dares" placeholder="Write one secret Dare per line"></textarea>
+  <button onclick="saveDares()">SAVE SECRET DARES</button>
+  <textarea id="truths" placeholder="Write your Truth questions, one per line"></textarea>
+  <button class="secondary" onclick="saveTruths()">SAVE TRUTH QUESTIONS</button>
+ </div>
+
+ <div class="card">
+  <div class="tag">ROUND <span id="round">1</span></div>
+  <h2 id="turn">Choose your moment ❤️</h2>
+  <div class="question" id="question">Truth or Dare?</div>
+  <div class="row">
+   <button class="truth" onclick="choose('truth')">TRUTH</button>
+   <button class="dare" onclick="choose('dare')">DARE</button>
+  </div>
+  <div id="challenge" class="hidden">
+   <p class="tag" id="kind"></p>
+   <div class="question" id="task"></div>
+   <textarea id="response" placeholder="Your answer..."></textarea>
+   <button onclick="nextTurn()">DONE ❤️</button>
+  </div>
+ </div>
+ <button class="secondary" onclick="location.reload()">EXIT ROOM</button>
+</section>
+</main>
+
+<script>
+let roomCode='',hostName='',guestName='',role='';
+let secretDares=[],truthQuestions=[],turn=0,round=1;
+
+function createRoom(){
+ hostName=document.getElementById('host').value.trim();
+ if(!hostName)return alert('Please enter your name.');
+ roomCode=Math.random().toString(36).substring(2,8).toUpperCase();
+ role='host';showGame();
+}
+function joinRoom(){
+ roomCode=document.getElementById('code').value.trim().toUpperCase();
+ guestName=document.getElementById('guest').value.trim();
+ if(!roomCode||!guestName)return alert('Enter the invitation code and your name.');
+ alert('This preview cannot connect different phones yet. Online room connection will be added with Supabase.');
+}
+function showGame(){
+ document.getElementById('home').classList.add('hidden');
+ document.getElementById('game').classList.remove('hidden');
+ document.getElementById('hostPanel').classList.remove('hidden');
+ document.getElementById('roomName').textContent='Room '+roomCode;
+ document.getElementById('players').textContent=hostName+' · Waiting for partner';
+ document.getElementById('invite').value=location.href.split('#')[0]+'?room='+roomCode;
+}
+function copyLink(){
+ navigator.clipboard.writeText(document.getElementById('invite').value)
+ .then(()=>alert('Invite link copied!'))
+ .catch(()=>alert('Copy the invitation link manually.'));
+}
+function saveDares(){
+ secretDares=document.getElementById('dares').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ alert(secretDares.length+' secret challenges saved in this preview.');
+}
+function saveTruths(){
+ truthQuestions=document.getElementById('truths').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ alert(truthQuestions.length+' questions saved in this preview.');
+}
+function choose(type){
+ let list=type==='dare'?secretDares:truthQuestions;
+ let defaults=type==='dare'
+ ?['Send a sweet voice message.','Write three things you love about your partner.','Choose a romantic song and dedicate it.']
+ :['What was your first impression of me?','What makes you feel special?','What is your favourite memory of us?'];
+ let items=list.length?list:defaults;
+ document.getElementById('question').textContent='Your '+type+' ❤️';
+ document.getElementById('kind').textContent=type.toUpperCase();
+ document.getElementById('task').textContent=items[Math.floor(Math.random()*items.length)];
+ document.getElementById('challenge').classList.remove('hidden');
+}
+function nextTurn(){
+ document.getElementById('challenge').classList.add('hidden');
+ document.getElementById('response').value='';
+ turn++;
+ if(turn%2===0)round++;
+ document.getElementById('round').textContent=round;
+ document.getElementById('question').textContent='Truth or Dare?';
+ document.getElementById('turn').textContent='Next turn ❤️';
+}
+</script>
+</body>
+</html>
