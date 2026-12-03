@@ -252,14 +252,15 @@ button{background:linear-gradient(105deg,#ff6548 0%,#f0443d 48%,#c92b43 100%);bo
  <button id="exitBtn" class="secondary">EXIT ROOM</button>
 </section>
 <div class="footer">♥ PLAY CLOSER</div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
+
 <script>
 
 const SUPABASE_URL='https://howlgoylhbuorzlojpaj.supabase.co',SUPABASE_KEY='sb_publishable_uufN2shBgP_RKeWtXurRiQ_Bz5bCF-a';
 let db=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let supabaseLoading=null;
 function toast(message,type='error',title){const stack=$('toastStack');if(!stack)return;const item=document.createElement('div');item.className='toast '+type;const head=document.createElement('span');head.className='toast-title';head.textContent=title||(type==='error'?'Something went wrong':type==='success'?'Success':'Notice');const body=document.createElement('span');body.textContent=String(message||'Please try again.');item.append(head,body);stack.appendChild(item);while(stack.children.length>4)stack.firstElementChild.remove();setTimeout(()=>{item.style.opacity='0';item.style.transform='translateY(-8px)';setTimeout(()=>item.remove(),220)},5200)}
-async function ensureDb(){if(db)return db;if(supabaseLoading)return supabaseLoading;supabaseLoading=(async()=>{if(!window.supabase?.createClient){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';s.onload=resolve;s.onerror=()=>reject(new Error('Could not load the connection library. Check your internet connection and reload.'));document.head.appendChild(s)})}if(!window.supabase?.createClient)throw new Error('Supabase connection library is unavailable.');db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);return db})();try{return await supabaseLoading}catch(e){supabaseLoading=null;throw e}}
+async function loadSupabaseClient(){if(window.supabase?.createClient)return;const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];let lastError;for(const url of urls){try{await new Promise((resolve,reject)=>{const s=document.createElement('script');const timer=setTimeout(()=>{s.remove();reject(new Error('Connection library timed out'))},10000);s.src=url;s.onload=()=>{clearTimeout(timer);resolve()};s.onerror=()=>{clearTimeout(timer);s.remove();reject(new Error('CDN unavailable'))};document.head.appendChild(s)});if(window.supabase?.createClient)return}catch(e){lastError=e}}throw new Error('Could not load the database connection library. Check internet access and reload. '+(lastError?.message||''))}
+async function ensureDb(){if(db)return db;if(supabaseLoading)return supabaseLoading;supabaseLoading=(async()=>{await loadSupabaseClient();db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{headers:{'X-Client-Info':'todduo-web'}}});return db})();try{return await supabaseLoading}catch(e){supabaseLoading=null;throw e}}
 
 const $=id=>document.getElementById(id);let roomCode='',token='',role='',poller=null,working=false,state=null;
 const sessionKey=c=>'tod-session-'+c;const makeToken=()=>{if(!window.crypto?.getRandomValues)throw new Error('Secure browser support is unavailable. Please open this link in Chrome.');return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')};
