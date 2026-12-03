@@ -117,6 +117,43 @@ body.game-live #game .game-state{width:100%;height:100%;min-height:0;margin:0;pa
 @media(max-height:650px){#game .game-state.chat-open .game-scroll{height:60dvh;flex-basis:60dvh}#game .chat-box{height:40dvh;flex-basis:40dvh}}
 @media(prefers-reduced-motion:reduce){#game .answer-shared.reveal-in{animation:none!important}}
 .invite-open-link{display:block;width:100%;margin:3px 0 9px;padding:11px 12px;border:1px solid rgba(255,90,120,.42);border-radius:12px;background:rgba(255,35,75,.09);color:#ff9caf;text-decoration:none;text-align:center;font:800 11px 'DM Sans','Manrope',sans-serif;letter-spacing:1px}.invite-open-link:active{background:rgba(255,35,75,.18)}
+/* Mobile-first polish: clearer hierarchy, comfortable touch targets and fluid chat sizing */
+:root{--safe-bottom:env(safe-area-inset-bottom,0px)}
+html{min-height:100%;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100svh;min-height:100dvh;overscroll-behavior-y:contain}
+button,.field{-webkit-tap-highlight-color:transparent}
+button{min-height:44px;touch-action:manipulation}
+.field{min-height:46px;line-height:1.45}
+textarea.field{min-height:76px}
+button:focus-visible,.field:focus-visible{outline:2px solid #ff91a8;outline-offset:3px}
+.panel{border-radius:20px}
+#game .chat-box{transition:height .24s ease,flex-basis .24s ease,padding .24s ease}
+#game .game-state.chat-open .game-scroll{height:auto;min-height:0;flex:1 1 auto;transition:flex-basis .24s ease}
+#game .chat-box.chat-active{height:116px;max-height:116px;min-height:116px;flex:0 0 116px}
+#game .chat-box.chat-active.has-messages{height:clamp(180px,32dvh,310px);max-height:38dvh;min-height:180px;flex:0 0 clamp(180px,32dvh,310px)}
+#game .chat-box:not(.has-messages) .chat-head{padding-bottom:6px}
+#game .chat-box:not(.has-messages) .chat-log{display:none}
+#game .chat-box .chat-log{scrollbar-width:thin;scrollbar-color:#8c3450 transparent}
+#game .chat-msg{animation:messageIn .2s ease both}
+@keyframes messageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+#game .camera-preview{display:block;width:100%;max-height:180px;object-fit:cover;border:1px solid #8d3450;border-radius:14px;margin:10px auto;background:#090509}
+@media(max-width:480px){
+ main{width:min(100% - 22px,500px);padding:12px 0 calc(22px + var(--safe-bottom))}
+ .hero{padding:12px 5px 14px}.hero h1{font-size:clamp(29px,9vw,38px)}
+ .panel{padding:16px 14px;margin:10px 0;border-radius:18px}
+ .nav{gap:5px}.nav button{min-height:42px;font-size:9px}
+ .row{gap:7px}.row button{padding:12px 8px}
+ .field{font-size:16px}
+ body.game-live #game .game-scroll{padding-left:10px;padding-right:10px}
+ #game .chat-box{padding-left:10px;padding-right:10px}
+ #game .chat-compose .chat-text{font-size:16px}
+}
+@media(max-height:700px){
+ body.game-live #game .game-scroll{padding-top:4px}
+ #game .game-state.chat-open .game-scroll{min-height:0}
+ #game .chat-box.chat-active.has-messages{height:clamp(155px,29dvh,230px);min-height:155px;flex-basis:clamp(155px,29dvh,230px)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#game .chat-box{transition:none}#game .chat-msg{animation:none}}
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -273,6 +310,8 @@ async function loadChatAttachment(id){if(!id||chatAttachmentCache[id]||chatAttac
 function renderChat(){
  const log=$('chatLog');if(!log||!state)return;
  const items=state.messages||[],sig=JSON.stringify(items.map(m=>[m.id,m.body,m.attachment_id,m.attachment_kind,m.sender_role]));
+ log.classList.toggle('hidden',items.length===0);
+ $('chatBox').classList.toggle('has-messages',items.length>0);
  if(sig===lastChatSignature)return;lastChatSignature=sig;
  log.innerHTML=items.map(m=>{
   const who=m.sender_role===role?'You':m.sender_role==='host'?state.host_name:state.guest_name;
@@ -304,15 +343,47 @@ async function toggleChatVoice(){
 let mediaRecorder=null,mediaStream=null,mediaChunks=[];
 async function recordMedia(kind){
  if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();return}
- if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Recording is not supported in this browser.');return}
- try{mediaStream=await navigator.mediaDevices.getUserMedia(kind==='video'?{audio:true,video:{facingMode:'user'}}:{audio:true});const mime=kind==='video'?'video/webm':'audio/webm';mediaRecorder=new MediaRecorder(mediaStream,{mimeType});mediaChunks=[];
- mediaRecorder.ondataavailable=e=>{if(e.data?.size)mediaChunks.push(e.data)};
- mediaRecorder.onstop=()=>{const blob=new Blob(mediaChunks,{type:mime});mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;if(blob.size>2600000){toast('Recording too large. Keep it under about 2.5 MB.');return}
- const reader=new FileReader();reader.onloadend=async()=>{try{await rpc('tod_upload_evidence',{p_code:roomCode,p_token:token,p_data:reader.result,p_mime:mime,p_kind:kind});await refresh();toast('Recording shared with both players.','success')}catch(e){toast(e.message||'Could not upload recording.')}};
- reader.readAsDataURL(blob);$('recordAudio').textContent='RECORD VOICE';$('recordVideo').textContent='RECORD VIDEO';$('recordStatus').textContent=''};
- mediaRecorder.start();$('recordStatus').textContent='Recording… tap again to stop.';$('record'+(kind==='audio'?'Audio':'Video')).textContent='STOP RECORDING';
- }catch(e){mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;toast('Allow microphone/camera access to record.')}
+ if(!window.isSecureContext){toast('Camera and microphone need a secure HTTPS connection. Open Todduo using its https:// link.');return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Recording is not supported here. Please open Todduo in the latest Chrome browser.');return}
+ try{
+  // Request only the permission needed: camera recording should not fail just because microphone access is denied.
+  const constraints=kind==='video'?{video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}}:{audio:{echoCancellation:true,noiseSuppression:true}};
+  mediaStream=await navigator.mediaDevices.getUserMedia(constraints);
+  const candidates=kind==='video'?['video/webm;codecs=vp8','video/webm','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+  const mime=candidates.find(x=>MediaRecorder.isTypeSupported?.(x))||'';
+  const options={};if(mime)options.mimeType=mime;
+  if(kind==='video')options.videoBitsPerSecond=420000;else options.audioBitsPerSecond=64000;
+  mediaRecorder=new MediaRecorder(mediaStream,options);mediaChunks=[];
+  if(kind==='video'){
+   let preview=$('cameraPreview');
+   if(!preview){preview=document.createElement('video');preview.id='cameraPreview';preview.className='camera-preview';preview.autoplay=true;preview.muted=true;preview.playsInline=true;$('recordStatus').before(preview)}
+   preview.srcObject=mediaStream;preview.classList.remove('hidden');await preview.play().catch(()=>{});
+  }
+  const activeMime=mediaRecorder.mimeType||mime||(kind==='video'?'video/webm':'audio/webm');
+  mediaRecorder.ondataavailable=e=>{if(e.data?.size)mediaChunks.push(e.data)};
+  mediaRecorder.onerror=()=>{mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;$('recordStatus').textContent='Recording failed. Check browser permissions and try again.';};
+  mediaRecorder.onstop=()=>{
+   const blob=new Blob(mediaChunks,{type:activeMime});
+   mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;
+   const preview=$('cameraPreview');if(preview){preview.srcObject=null;preview.classList.add('hidden')}
+   $('recordAudio').textContent='RECORD VOICE';$('recordVideo').textContent='RECORD VIDEO';$('recordStatus').textContent='Preparing your recording…';
+   if(blob.size>2600000){$('recordStatus').textContent='Recording is too large. Please make a shorter clip.';toast('Recording too large. Keep it under about 2.5 MB.');return}
+   if(!blob.size){$('recordStatus').textContent='No recording was captured. Please try again.';return}
+   const reader=new FileReader();reader.onloadend=async()=>{try{await rpc('tod_upload_evidence',{p_code:roomCode,p_token:token,p_data:reader.result,p_mime:activeMime,p_kind:kind});$('recordStatus').textContent='';await refresh();toast('Recording shared with both players.','success')}catch(e){$('recordStatus').textContent=e.message||'Could not upload recording.';toast(e.message||'Could not upload recording.')}};
+   reader.onerror=()=>{$('recordStatus').textContent='Could not prepare the recording.'};
+   reader.readAsDataURL(blob);
+  };
+  mediaRecorder.start(500);
+  $('recordStatus').textContent=kind==='video'?'Camera on · recording… tap again to stop.':'Recording… tap again to stop.';
+  $('record'+(kind==='audio'?'Audio':'Video')).textContent='STOP RECORDING';
+ }catch(e){
+  mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;
+  const preview=$('cameraPreview');if(preview){preview.srcObject=null;preview.classList.add('hidden')}
+  const msg=e?.name==='NotAllowedError'?'Camera permission was blocked. Allow Camera access for Chrome in Android Settings, then reload Todduo.':e?.name==='NotFoundError'?'No camera or microphone was found on this device.':e?.name==='NotReadableError'?'The camera is busy in another app. Close it and try again.':e?.name==='OverconstrainedError'?'This camera does not support the requested mode. Please try again.':'Could not start recording. Check browser camera permission and try again.';
+  $('recordStatus').textContent=msg;toast(msg);
+ }
 }
+window.addEventListener('pagehide',()=>{mediaStream?.getTracks().forEach(t=>t.stop());chatStream?.getTracks().forEach(t=>t.stop())});
 async function startGame(){
  if(role!=='host')return;
  try{await rpc('tod_start_game',{p_code:roomCode,p_token:token});setScreen('game');await refresh()}
