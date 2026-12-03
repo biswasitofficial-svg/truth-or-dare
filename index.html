@@ -139,6 +139,8 @@ async function refresh(){
  if(state.game_started){if($('game').classList.contains('hidden'))setScreen('game');renderNewGame(old)}else if(!old)setScreen('lobby');
  }catch(e){$('gameStatus').textContent=e.message||'Connection issue.'}
 }
+let evidenceCacheId='',evidenceCacheData='',evidenceLoadPending='';
+async function loadEvidence(id){if(!id||id===evidenceCacheId||id===evidenceLoadPending)return;evidenceLoadPending=id;try{const r=await rpc('tod_get_evidence',{p_code:roomCode,p_token:token});if(r?.evidence_id===id){evidenceCacheId=id;evidenceCacheData=r.evidence_data||'';if(state?.evidence_id===id)renderNewGame(state)}}catch(e){toast(e.message||'Could not load dare proof.')}finally{evidenceLoadPending=''}}
 function renderNewGame(old){
  const me=state.role,active=state.current_turn,phase=state.phase;
  const sig=phase+'|'+state.current_type+'|'+(state.current_prompt||'')+'|'+(state.answer_submitted?'1':'0')+'|'+(state.evidence_kind||'');
@@ -161,7 +163,8 @@ function renderNewGame(old){
   $('evidenceTools').classList.toggle('hidden',!mine||state.current_type!=='dare'||submitted);$('finishTurn').classList.toggle('hidden',!mine||!submitted);$('skipBtn').classList.toggle('hidden',!mine);
   $('completeBtn').textContent=state.current_type==='truth'?'SUBMIT ANSWER':'SUBMIT COMPLETION';
   $('answerHint').textContent=state.current_type==='truth'?'Your answer will be visible to both players.':'Confirm the Dare here; voice or video proof is optional and shared.';
-  if(state.evidence_data){$('evidenceShared').classList.remove('hidden');$('evidenceShared').innerHTML='<div class="tag">SHARED '+String(state.evidence_kind||'').toUpperCase()+' PROOF</div>'+(state.evidence_kind==='video'?'<video controls playsinline src="'+state.evidence_data+'"></video>':'<audio controls src="'+state.evidence_data+'"></audio>')}else $('evidenceShared').classList.add('hidden');
+  if(state.evidence_id&&state.evidence_id!==evidenceCacheId)loadEvidence(state.evidence_id);if(!state.evidence_id){evidenceCacheId='';evidenceCacheData=''}
+  if(state.evidence_id&&evidenceCacheId===state.evidence_id&&evidenceCacheData){$('evidenceShared').classList.remove('hidden');$('evidenceShared').innerHTML='<div class="tag">SHARED '+String(state.evidence_kind||'').toUpperCase()+' PROOF</div>'+(state.evidence_kind==='video'?'<video controls playsinline src="'+evidenceCacheData+'"></video>':'<audio controls src="'+evidenceCacheData+'"></audio>')}else $('evidenceShared').classList.add('hidden');
   if(!mine&&!submitted){$('waitingPanel').classList.remove('hidden');$('waitingTitle').textContent='Your partner is answering';$('waitingText').textContent='Their answer will appear here as soon as they submit it.'}
  }
 }
