@@ -859,18 +859,18 @@ let preferenceSaveChain=Promise.resolve();
 function autoSavePlayerPreferences(){if(!roomCode||state?.game_started)return;const style=selectedPlayerStyle,interests=Array.from(selectedPlayerInterests);preferenceSaveChain=preferenceSaveChain.then(async()=>{try{await rpc('tod_set_preferences',{p_code:roomCode,p_token:token,p_style:style,p_interests:interests});preferencesLoadedFor='';await refresh()}catch(e){toast(e.message||'পছন্দ সেভ করা যায়নি।')}})}
 const guestAdultPrompts={
  truth:[
-  {en:'Have you ever hooked up with someone you barely knew?',bn:'এমন কারও সঙ্গে কি কখনো ঘনিষ্ঠ হয়েছ, যাকে খুব একটা চিনতে না?'},
-  {en:'What is the boldest place where you have kissed someone?',bn:'কাউকে চুমু খাওয়ার সবচেয়ে সাহসী জায়গাটি কোথায় ছিল?'},
-  {en:'Have you ever had a friends-with-benefits situation?',bn:'কখনো কি এমন বন্ধুত্ব ছিল, যেখানে বন্ধুত্বের বাইরেও শারীরিক ঘনিষ্ঠতা ছিল?'},
-  {en:'What is your biggest turn-on that you rarely admit out loud?',bn:'এমন কোন বিষয় তোমাকে সবচেয়ে বেশি আকৃষ্ট করে, যা মুখে খুব কমই স্বীকার করো?'},
-  {en:'Have you ever sent a risky photo or message and immediately regretted it?',bn:'কখনো কি সাহসী কোনো ছবি বা মেসেজ পাঠিয়ে সঙ্গে সঙ্গেই আফসোস হয়েছে?'},
-  {en:'What is the most daring thing you have done during a private moment?',bn:'একান্ত মুহূর্তে করা তোমার সবচেয়ে সাহসী কাজটি কী?'},
+  {en:'Have you ever hooked up with someone you barely knew?',bn:'এমন কারও সঙ্গে কি কখনো কাছাকাছি হয়েছ, যাকে খুব একটা চিনতে না?'},
+  {en:'What is the boldest place where you have kissed someone?',bn:'কাউকে চুমু খাওয়ার সবচেয়ে খোলামেলা জায়গাটি কোথায় ছিল?'},
+  {en:'Have you ever had a friends-with-benefits situation?',bn:'কখনো কি এমন বন্ধুত্ব ছিল, যেখানে বন্ধুত্বের বাইরেও শারীরিক কাছাকাছিতা ছিল?'},
+  {en:'What is your biggest turn-on that you rarely admit out loud?',bn:'এমন কোন বিষয় তোমাকে সবচেয়ে বেশি আকৃষ্ট করে, যা মুখে খুব কমই বলতে চাও?'},
+  {en:'Have you ever sent a risky photo or message and immediately regretted it?',bn:'কখনো কি খোলামেলা কোনো ছবি বা মেসেজ পাঠিয়ে সঙ্গে সঙ্গেই আফসোস হয়েছে?'},
+  {en:'What is the most daring thing you have done during a private moment?',bn:'নিজেদের সময়ে করা তোমার সবচেয়ে খোলামেলা কাজটি কী?'},
   {en:'What kind of flirting works on you even when you try to resist?',bn:'কেমন ফ্লার্টিং তোমার ওপর কাজ করে, চাইলেও যা এড়িয়ে যেতে পারো না?'},
   {en:'Have you ever had a one-night stand, or would you consider one?',bn:'কখনো কি ওয়ান-নাইট স্ট্যান্ড হয়েছে, নাকি এমন অভিজ্ঞতার কথা ভাবতে পারো?'},
-  {en:'What is one intimate boundary you never compromise on?',bn:'ঘনিষ্ঠতার ক্ষেত্রে এমন কোন সীমারেখা আছে, যেটা কখনোই অতিক্রম করতে দাও না?'}
+  {en:'What is one intimate boundary you never compromise on?',bn:'কাছাকাছিতার ক্ষেত্রে এমন কোন সীমারেখা আছে, যেটা কখনোই অতিক্রম করতে দাও না?'}
  ],
  dare:[
-  {en:'Whisper a bold but respectful compliment close to the other player.',bn:'অন্য খেলোয়াড়ের কাছে গিয়ে সাহসী কিন্তু সম্মানজনক একটি প্রশংসা ফিসফিস করে বলো।'},
+  {en:'Whisper a bold but respectful compliment close to the other player.',bn:'অন্য খেলোয়াড়ের কাছে গিয়ে খোলামেলা কিন্তু সম্মানজনক একটি প্রশংসা ফিসফিস করে বলো।'},
   {en:'Give your best slow, confident walk across the room.',bn:'ঘরের এক প্রান্ত থেকে অন্য প্রান্তে ধীর, আত্মবিশ্বাসী ভঙ্গিতে হেঁটে দেখাও।'},
   {en:'Describe your ideal private night without using the words romantic or love.',bn:'রোমান্টিক বা ভালোবাসা শব্দ দুটি ব্যবহার না করে তোমার আদর্শ একান্ত সন্ধ্যার বর্ণনা দাও।'},
   {en:'Share one secret fantasy you feel comfortable talking about.',bn:'এমন একটি গোপন কল্পনার কথা বলো, যা নিয়ে কথা বলতে তুমি স্বচ্ছন্দ।'},
