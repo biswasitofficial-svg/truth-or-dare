@@ -923,6 +923,113 @@ body:has(#home:not(.hidden)) .toast-stack{top:calc(env(safe-area-inset-top) + 6p
  #game .chat-compose .chat-text{padding-left:9px!important;padding-right:9px!important}
 }
 
+
+/* Todduo unified premium burgundy palette + consistent border system */
+:root{
+ color-scheme:dark;
+ --bg:#09070a;
+ --surface:#171016;
+ --surface-raised:#21131c;
+ --surface-soft:#2a1722;
+ --line:rgba(255,139,165,.22);
+ --line-strong:rgba(255,112,145,.42);
+ --pink:#ff8eaa;
+ --red:#e83c64;
+ --muted:#c6aeb8;
+ --soft:#ffe8ef;
+ --focus:#ff9db5;
+ --edge:1px solid var(--line);
+}
+body{
+ background:
+ radial-gradient(ellipse at 50% -12%,rgba(113,35,62,.42),transparent 48%),
+ linear-gradient(160deg,#100b10 0%,#09070a 72%)!important;
+ color:#fff
+}
+.panel,.screen.panel{
+ background:linear-gradient(145deg,rgba(39,23,33,.96),rgba(19,13,19,.98))!important;
+ border:1px solid var(--line-strong)!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.055)!important;
+}
+#home .panel{border-color:rgba(255,139,165,.28)!important}
+.field,textarea.field,input.field,select.field{
+ background:rgba(9,7,10,.78)!important;
+ color:#fff!important;border:1px solid rgba(220,132,158,.27)!important;
+ box-shadow:inset 0 1px 3px rgba(0,0,0,.28)!important;
+}
+.field:focus,.field:focus-visible,button:focus-visible{
+ outline:2px solid rgba(255,142,170,.48)!important;outline-offset:2px!important;
+ border-color:var(--focus)!important;
+}
+button{
+ background:linear-gradient(112deg,#e94a70 0%,#c52c56 58%,#8e1d40 100%)!important;
+ border:1px solid rgba(255,174,192,.25)!important;
+ box-shadow:0 5px 14px rgba(146,25,62,.22),inset 0 1px 0 rgba(255,255,255,.16)!important;
+}
+button.secondary,.nav button,.style-option,.interest-options button,.env{
+ background:linear-gradient(145deg,#2b1a25,#1b1119)!important;
+ border:1px solid rgba(255,139,165,.25)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+.nav button.active,.style-option.active,.interest-options button.active,.env.active{
+ background:linear-gradient(115deg,#793047,#4c1d31)!important;
+ border-color:rgba(255,145,173,.72)!important;
+ box-shadow:0 0 0 1px rgba(255,145,173,.12),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+.tag,.section-title,.eyebrow,.panel h2{color:#f49ab2!important;text-shadow:none!important}
+.hero h1 span,.code,.score strong{color:#ff9bb5!important;text-shadow:0 0 14px rgba(255,91,133,.2)!important}
+.pill,.round-pill{border-color:rgba(255,139,165,.32)!important;background:rgba(77,31,49,.35)!important;color:#ffc1d0!important}
+.divider{background:linear-gradient(90deg,transparent,rgba(255,139,165,.32),transparent)!important}
+.score,.choice-card,.answer-shared,.evidence-shared,.custom-prompt,.host-prompt-preview,.host-prompt-preview .host-preview-item,.setup-block{
+ border-color:rgba(255,139,165,.25)!important;
+}
+.score{background:linear-gradient(145deg,#21131c,#120d12)!important}
+#game .player-head,#game .round-pill,#game .player-avatar{
+ border-color:rgba(255,139,165,.28)!important;
+ background:linear-gradient(145deg,#2b1823,#170e15)!important;
+}
+#game .player-chip.is-active{border-color:#f07d9c!important;background:rgba(209,66,105,.14)!important}
+#game .player-chip.is-active .player-meta small{color:#ff9bb5!important}
+#game .chat-box,#game .chat-box.chat-active{
+ background:linear-gradient(155deg,rgba(37,20,30,.99),rgba(15,10,15,.99))!important;
+ border:1px solid rgba(255,139,165,.28)!important;
+ border-bottom:0!important;
+ box-shadow:0 -9px 28px rgba(0,0,0,.32)!important;
+}
+#game .chat-head{border-bottom:1px solid rgba(255,139,165,.18)!important}
+#game .chat-head .tag{color:#f49ab2!important}
+#game .chat-head span{color:#c6aeb8!important}
+#game .chat-log{scrollbar-color:rgba(220,112,145,.35) transparent}
+#game .chat-msg{
+ background:linear-gradient(145deg,#2b1a25,#21131c)!important;
+ border:1px solid rgba(255,139,165,.22)!important;color:#fff!important;
+}
+#game .chat-msg.mine{
+ background:linear-gradient(145deg,#552239,#3b192b)!important;
+ border-color:rgba(255,139,165,.42)!important;
+}
+#game .chat-msg .chat-sender,#game .chat-msg b{color:#ffb4c7!important}
+#game .chat-compose{border-top:1px solid rgba(255,139,165,.16)!important}
+#game .chat-compose .chat-icon{
+ color:#ffc0d0!important;background:#2b1a25!important;
+ border:1px solid rgba(255,139,165,.3)!important;
+}
+#game .chat-compose .chat-text{
+ background:#120d12!important;border:1px solid rgba(255,139,165,.3)!important;
+}
+#game .chat-compose .chat-send{
+ background:linear-gradient(115deg,#e94a70,#a92249)!important;
+ border:1px solid rgba(255,174,192,.3)!important;
+}
+#game .partner-reaction{border-color:rgba(255,139,165,.48)!important;background:linear-gradient(110deg,#542239,#21131c)!important}
+.toast{background:linear-gradient(135deg,rgba(55,25,39,.98),rgba(16,11,16,.98))!important;border-color:rgba(255,139,165,.4)!important}
+.toast-title{color:#ff9bb5!important}
+:where(.panel,.field,button,.score,.choice-card,.chat-box,.chat-msg,.answer-shared,.evidence-shared,.custom-prompt,.host-prompt-preview,.pill,.nav button){
+ border-radius:var(--ui-radius,16px)
+}
+button:disabled{filter:saturate(.55);box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){.panel,button{transition:none!important}}
+
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
