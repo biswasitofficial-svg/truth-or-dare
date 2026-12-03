@@ -793,8 +793,8 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 #game .chat-box .chat-compose .chat-text{pointer-events:auto!important;touch-action:manipulation!important}
 /* Todduo interaction polish: stable chat, clear message hierarchy, subtle live feedback */
 #game .chat-box:before,#game .chat-box:after,#game .chat-head:before,#game .chat-head:after,#game .chat-compose:before,#game .chat-compose:after{content:none!important;display:none!important;animation:none!important;opacity:0!important}
-#game .chat-box{height:40dvh!important;min-height:190px!important;max-height:40dvh!important;flex:0 0 40dvh!important;transform:none!important;transition:background-color .18s ease,border-color .18s ease!important;will-change:auto!important}
-#game .game-state.chat-open .game-scroll{height:60dvh!important;min-height:0!important;flex:0 0 60dvh!important;transition:none!important}
+#game .chat-box{height:40%!important;min-height:190px!important;max-height:40%!important;flex:0 0 40%!important;transform:none!important;transition:background-color .18s ease,border-color .18s ease!important;will-change:auto!important}
+#game .game-state.chat-open .game-scroll{height:60%!important;min-height:0!important;flex:0 0 60%!important;transition:none!important}
 #game .chat-head{position:relative;min-height:30px!important;padding:2px 3px 9px!important}
 #game .chat-log{gap:9px!important;padding:8px 4px!important;scroll-behavior:smooth}
 #game .chat-msg{width:fit-content;max-width:min(84%,360px)!important;padding:10px 13px!important;border-radius:15px 15px 15px 5px!important;font-size:12px!important;line-height:1.55!important;box-shadow:0 3px 10px #0002}
@@ -811,7 +811,7 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 #game .chat-compose .chat-text{min-height:42px!important;height:42px!important;border-radius:22px!important;font-size:13px!important;text-align:left!important;padding:0 15px!important}
 #game .chat-compose .chat-icon,#game .chat-compose .chat-send{height:40px!important;min-height:40px!important}
 #game .game-scroll{scroll-behavior:smooth;scrollbar-width:thin}
-@media(max-height:650px){#game .chat-box{height:43dvh!important;max-height:43dvh!important;flex-basis:43dvh!important;min-height:150px!important}#game .game-state.chat-open .game-scroll{height:57dvh!important;flex-basis:57dvh!important}}
+@media(max-height:650px){#game .chat-box{height:43%!important;max-height:43%!important;flex-basis:43%!important;min-height:150px!important}#game .game-state.chat-open .game-scroll{height:57%!important;flex-basis:57%!important}}
 @media(prefers-reduced-motion:reduce){#game .chat-msg.is-new,#game .partner-reaction.reaction-pop{animation:none!important}}
 </style>
 </head>
@@ -1165,6 +1165,7 @@ function renderChat(){
   else if(m.attachment_id){attach='<span class="attachment-loading">Loading attachment…</span>';loadChatAttachment(m.id)}
   return '<div class="chat-msg '+(m.sender_role===role?'mine':'')+(chatNewIds.has(String(m.id))?' is-new':'')+'"><b class="chat-sender">'+escapeHtml(who)+'</b>'+(m.body?'<div class="chat-body">'+escapeHtml(m.body)+'</div>':'')+attach+'</div>';
  }).join(''):'<div class="chat-empty"><span class="chat-empty-mark">✦</span><b>Your private space</b><span>Say something sweet, share a photo or send a voice note.</span></div>';
+ chatNewIds.clear();
  log.scrollTop=log.scrollHeight;
 }
 async function attachChatFile(file){
