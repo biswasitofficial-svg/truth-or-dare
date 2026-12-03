@@ -1102,7 +1102,7 @@ async function addHostPrompt(type){
  try{
   const prompt=await prepareBilingualPrompt(source,type);
   const id=type==='truth'?'truths':'dares';
-  $(id).value=($(id).value.trim()?$(id).value.trim()+'\\n':'')+prompt.en+' | '+prompt.bn;
+  $(id).value=($(id).value.trim()?$(id).value.trim()+'\n':'')+prompt.en+' | '+prompt.bn;
   $('hostComposer').value='';
   $('promptPreview').textContent='Added in both languages. Press SAVE PRIVATE CHALLENGES to apply.';
   toast('Bilingual prompt prepared.','success','READY');
