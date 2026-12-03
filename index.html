@@ -779,6 +779,13 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 #game .chat-box.chat-minimized .chat-compose .chat-icon,
 #game .chat-box.chat-minimized .chat-compose .chat-send{display:grid!important}
 
+
+/* Final private-chat interaction fix: remove the flashing edge and preserve mobile input focus */
+#game .chat-box:before,#game .chat-box:after,#game .chat-head:before,#game .chat-head:after{content:none!important;display:none!important;animation:none!important;opacity:0!important}
+#game .chat-box{border-top:0!important;outline:0!important;animation:none!important}
+#game .chat-box.chat-minimized .chat-compose{display:flex!important;visibility:visible!important;pointer-events:auto!important}
+#game .chat-box .chat-compose .chat-text{position:relative!important;z-index:3!important;pointer-events:auto!important;touch-action:manipulation!important;-webkit-appearance:none!important}
+#game .chat-box .chat-compose{position:relative!important;z-index:2!important}
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -1266,6 +1273,9 @@ function notePrivateChatActivity(){expandPrivateChat()}
 $('chatBox').querySelector('.chat-head').addEventListener('click',()=>{if($('chatBox').classList.contains('chat-minimized'))expandPrivateChat()});
 ['pointerdown','touchstart','keydown','input'].forEach(evt=>$('chatBox').addEventListener(evt,e=>{if(e.target.closest('.chat-head'))return;notePrivateChatActivity()},{passive:true}));
 $('chatInput').addEventListener('focus',notePrivateChatActivity);$('chatInput').addEventListener('blur',()=>setTimeout(expandPrivateChat,250));
+// Keep the composer directly tappable after the chat has collapsed; focus in the user gesture so Android opens its keyboard.
+$('chatInput').addEventListener('pointerdown',()=>{if($('chatBox').classList.contains('chat-minimized')){expandPrivateChat();$('chatInput').focus({preventScroll:true})}});
+$('chatInput').addEventListener('click',()=>{if($('chatBox').classList.contains('chat-minimized')){expandPrivateChat();$('chatInput').focus({preventScroll:true})}});
 $('sendChat').addEventListener('click',notePrivateChatActivity);
 $('chatCamera').addEventListener('click',notePrivateChatActivity);
 $('chatVoice').addEventListener('click',notePrivateChatActivity);
