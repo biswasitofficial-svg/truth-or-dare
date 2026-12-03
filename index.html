@@ -605,10 +605,72 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 }
 @media(prefers-reduced-motion:reduce){#game .chat-box,#game .chat-msg{transition:none!important;animation:none!important}}
 
+
+/* Final brand header polish — refined black and burgundy */
+.hero{
+ position:relative;isolation:isolate;overflow:hidden;
+ display:flex;flex-direction:column;align-items:center;
+ padding:clamp(24px,5vh,38px) 8px 24px!important;
+ margin:0 auto 4px; text-align:center;
+}
+.hero:before{
+ content:"";position:absolute;z-index:-1;top:-76px;left:50%;
+ width:min(92vw,390px);height:210px;transform:translateX(-50%);
+ background:radial-gradient(ellipse,rgba(157,35,77,.24),rgba(83,18,43,.09) 48%,transparent 72%);
+ pointer-events:none;
+}
+.hero-brandmark{
+ width:44px;height:44px;display:grid;place-items:center;
+ margin:0 0 14px;border-radius:15px;
+ background:linear-gradient(145deg,rgba(119,35,66,.42),rgba(34,13,24,.88));
+ border:1px solid rgba(225,105,145,.3);
+ box-shadow:0 8px 26px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.1),0 0 24px rgba(166,42,87,.13);
+ transform:rotate(-5deg);
+}
+.hero-brandmark span{
+ color:#f09ab5;font-size:22px;line-height:1;
+ text-shadow:0 0 18px rgba(225,83,132,.45);
+ transform:rotate(5deg);
+}
+.hero .eyebrow{
+ display:flex;align-items:center;justify-content:center;gap:9px;
+ color:#c98aa2!important;font-size:9px!important;font-weight:800;
+ letter-spacing:2.15px!important;line-height:1.4;
+ text-shadow:none!important;
+}
+.hero-eyebrow-line{width:17px;height:1px;background:linear-gradient(90deg,transparent,#a64a6c)}
+.hero-eyebrow-line:last-child{transform:scaleX(-1)}
+.hero h1{
+ margin:8px 0 3px!important;font-family:'Inter','Manrope',sans-serif;
+ font-size:clamp(39px,11vw,51px)!important;font-weight:900!important;
+ line-height:1.05;letter-spacing:-2.6px!important;color:#fff!important;
+ text-shadow:0 7px 26px rgba(0,0,0,.48)!important;
+}
+.hero h1 span{
+ background:linear-gradient(110deg,#f3b1c5 0%,#d66a91 52%,#a83d68 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ color:transparent!important;text-shadow:none!important;
+}
+.hero .sub{margin:8px 0 0!important;color:#a99aa4!important;font-size:12px!important;letter-spacing:.25px}
+.hero .sub span{color:#e0a0b6}
+.hero-accent{
+ width:34px;height:3px;margin-top:17px;border-radius:99px;
+ background:linear-gradient(90deg,#71304b,#df789b,#71304b);
+ box-shadow:0 0 16px rgba(210,83,132,.28);
+}
+@media(max-width:480px){
+ .hero{padding:19px 6px 19px!important;margin-bottom:2px}
+ .hero-brandmark{width:40px;height:40px;margin-bottom:12px;border-radius:14px}
+ .hero .eyebrow{font-size:8px!important;letter-spacing:1.8px!important}
+ .hero h1{font-size:clamp(37px,11vw,46px)!important}
+ .hero-accent{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){.hero-brandmark{transform:none}}
+
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
-<header class="hero"><div class="heart">♥</div><div class="eyebrow">TRUTH OR DARE · FOR TWO</div><h1>TOD<span>DUO</span></h1><p class="sub">Two players. One spark.</p></header>
+<header class="hero"><div class="hero-brandmark" aria-hidden="true"><span>♥</span></div><div class="eyebrow"><span class="hero-eyebrow-line"></span> PRIVATE GAME FOR TWO <span class="hero-eyebrow-line"></span></div><h1>TOD<span>DUO</span></h1><p class="sub">Two players. <span>One spark.</span></p><div class="hero-accent" aria-hidden="true"></div></header>
 <section id="home">
  <div class="panel" id="createRoomPanel"><div class="tag">START TOGETHER</div><h2>Create a private room</h2><p class="tiny">Invite your partner with a private link or code.</p><input id="hostName" class="field" maxlength="32" placeholder="Your name"><button id="createBtn">CREATE ROOM</button><div id="homeStatus" role="status" aria-live="polite"></div></div>
  <div class="panel"><div class="tag">JOIN YOUR PARTNER</div><h2>Already have an invite?</h2><input id="roomCodeInput" class="field" maxlength="6" placeholder="6-character room code"><input id="guestName" class="field" maxlength="32" placeholder="Your name"><button id="joinBtn" class="secondary">JOIN ROOM</button><div id="joinStatus" role="status" aria-live="polite"></div></div>
