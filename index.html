@@ -110,7 +110,7 @@ $('createBtn').onclick=create;$('joinBtn').onclick=join;$('saveBtn').onclick=sav
  const composer=document.createElement('div');
  composer.className='composer-box';
  composer.innerHTML='<div class="section-title">QUICK QUESTION COMPOSER</div><textarea id="hostComposer" class="field" placeholder="Write a new question or dare…"></textarea><div class="row"><button id="polishPrompt" class="secondary">POLISH TEXT</button><button id="addPromptTruth" class="secondary">ADD TRUTH</button><button id="addPromptDare">ADD DARE</button></div><div id="promptPreview" class="tiny"></div><p class="tiny">Text polishing is a simple on-device cleanup, not AI rewriting.</p>';
- settings.insertBefore(composer,settings.querySelector('#truths').parentNode);
+ settings.insertBefore(composer,$('truths'));
 })();
 let lastRoundSignature='';
 async function refresh(){
