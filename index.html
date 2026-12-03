@@ -418,12 +418,12 @@ async function attachChatFile(file){
 }
 let chatRecorder=null,chatStream=null,chatChunks=[];
 function createCompatibleRecorder(stream,kind){
- const candidates=kind==='video'?['video/webm;codecs=vp8','video/webm','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+ const candidates=kind==='video'?['video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
  for(const mime of candidates){try{if(MediaRecorder.isTypeSupported&&!MediaRecorder.isTypeSupported(mime))continue;return new MediaRecorder(stream,{mimeType:mime})}catch(e){}}
  return new MediaRecorder(stream);
 }
-function recorderUploadMime(recorder,kind){
- const actual=(recorder?.mimeType||'').toLowerCase().split(';')[0].trim();
+function recorderUploadMime(recorder,kind,chunkMime=''){
+ const actual=(recorder?.mimeType||chunkMime||'').toLowerCase().split(';')[0].trim();
  const allowed=kind==='video'?['video/webm','video/mp4']:['audio/webm','audio/mp4','audio/ogg'];
  if(allowed.includes(actual))return actual;
  return kind==='video'?'video/webm':'audio/webm';
@@ -434,7 +434,7 @@ async function toggleChatVoice(){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Voice recording is not supported in this browser.');return}
  try{chatStream=await navigator.mediaDevices.getUserMedia({audio:true});chatRecorder=createCompatibleRecorder(chatStream,'audio');chatChunks=[];
  chatRecorder.ondataavailable=e=>{if(e.data?.size)chatChunks.push(e.data)};
- chatRecorder.onstop=()=>{const mime=recorderUploadMime(chatRecorder,'audio');const blob=new Blob(chatChunks,{type:mime});chatStream?.getTracks().forEach(t=>t.stop());chatStream=null;setChatVoiceIcon(false);if(blob.size>2500000){toast('Voice message is too large. Keep it short.');return}const reader=new FileReader();reader.onload=()=>sendChatAttachment(reader.result,mime,'audio');reader.readAsDataURL(blob)};
+ chatRecorder.onstop=()=>{const mime=recorderUploadMime(chatRecorder,'audio',chatChunks.find(x=>x.type)?.type||'');const blob=new Blob(chatChunks,{type:mime});chatStream?.getTracks().forEach(t=>t.stop());chatStream=null;setChatVoiceIcon(false);if(blob.size>2500000){toast('Voice message is too large. Keep it short.');return}const reader=new FileReader();reader.onload=()=>sendChatAttachment(reader.result,mime,'audio');reader.readAsDataURL(blob)};
  chatRecorder.start();setChatVoiceIcon(true);
  }catch(e){chatStream?.getTracks().forEach(t=>t.stop());chatStream=null;toast('Allow microphone access to record a voice message.')}
 }
@@ -454,17 +454,17 @@ async function recordMedia(kind){
   const candidates=kind==='video'?['video/webm;codecs=vp8,opus','video/webm;codecs=vp8','video/webm','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
   const mime=candidates.find(x=>MediaRecorder.isTypeSupported?.(x))||'';
   const options={};if(mime)options.mimeType=mime;
-  if(kind==='video')options.videoBitsPerSecond=420000;else options.audioBitsPerSecond=64000;
+  if(kind==='video'){options.videoBitsPerSecond=420000;if(mediaStream.getAudioTracks().length)options.audioBitsPerSecond=64000}else options.audioBitsPerSecond=64000;
   try{mediaRecorder=new MediaRecorder(mediaStream,options)}catch(firstError){mediaRecorder=createCompatibleRecorder(mediaStream,kind)}mediaChunks=[];
   if(kind==='video'){
    let preview=$('cameraPreview');
    if(!preview){preview=document.createElement('video');preview.id='cameraPreview';preview.className='camera-preview';preview.autoplay=true;preview.muted=true;preview.playsInline=true;$('recordStatus').before(preview)}
    preview.srcObject=mediaStream;preview.classList.remove('hidden');await preview.play().catch(()=>{});
   }
-  const activeMime=recorderUploadMime(mediaRecorder,kind);
   mediaRecorder.ondataavailable=e=>{if(e.data?.size)mediaChunks.push(e.data)};
   mediaRecorder.onerror=()=>{mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;$('recordStatus').textContent='Recording failed. Check browser permissions and try again.';};
   mediaRecorder.onstop=()=>{
+   const activeMime=recorderUploadMime(mediaRecorder,kind,mediaChunks.find(x=>x.type)?.type||'');
    const blob=new Blob(mediaChunks,{type:activeMime});
    mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;
    const preview=$('cameraPreview');if(preview){preview.srcObject=null;preview.classList.add('hidden')}
