@@ -404,6 +404,78 @@ body.game-live #game .game-state{
  #game .chat-msg{animation:none!important}
 }
 
+
+/* Todduo unified burgundy home theme + clean scrollbar */
+:root{
+ color-scheme:dark;
+ --bg:#070609;--panel:#160b12;--line:#512236;
+ --pink:#e87998;--red:#a91d43;--muted:#bda7b1;--soft:#f8e8ee;
+ --accent:#c52b55;--accent-warm:#e87998;
+}
+html,body{min-height:100%;background:#070609!important;color-scheme:dark}
+body{
+ position:relative;isolation:isolate;overflow-x:hidden;
+ background:
+  radial-gradient(ellipse at 50% -12%,rgba(117,17,55,.40),transparent 48%),
+  radial-gradient(ellipse at 0% 58%,rgba(91,20,65,.18),transparent 38%),
+  radial-gradient(ellipse at 100% 88%,rgba(105,15,48,.20),transparent 40%),
+  linear-gradient(155deg,#100810 0%,#09070b 52%,#060609 100%)!important;
+}
+body::before{
+ content:"";position:fixed;inset:-18%;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 18% 22%,rgba(183,35,83,.18),transparent 34%),
+  radial-gradient(ellipse at 82% 68%,rgba(105,35,105,.14),transparent 36%),
+  radial-gradient(ellipse at 52% 100%,rgba(129,18,58,.14),transparent 38%);
+ filter:blur(28px);opacity:.9;transform:translate3d(0,0,0);
+ animation:todduoAmbient 13s ease-in-out infinite alternate;
+}
+@keyframes todduoAmbient{
+ from{transform:translate3d(-1.2%,0,0) scale(1)}
+ to{transform:translate3d(1.2%,-1.4%,0) scale(1.045)}
+}
+/* Hide the browser's visible scrollbar without disabling scrolling */
+html,body,main{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,main::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.hero{position:relative;padding:clamp(20px,5vh,38px) 8px 22px!important}
+.hero .heart{color:#f08aa7!important;text-shadow:0 0 18px rgba(220,55,105,.42)!important}
+.hero .eyebrow,.tag,.section-title{color:#d98aa5!important;text-shadow:0 0 16px rgba(184,43,89,.18)!important}
+.hero h1 span{
+ background:linear-gradient(105deg,#f2a2ba 0%,#d85a83 48%,#a92b57 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ color:transparent!important;text-shadow:none!important;
+}
+.hero .sub{color:#c2aeb8!important}
+.panel{
+ background:linear-gradient(145deg,rgba(39,17,29,.94),rgba(17,10,16,.97) 68%,rgba(28,10,20,.96))!important;
+ border:1px solid rgba(180,68,111,.28)!important;
+ box-shadow:0 18px 48px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.055),0 0 30px rgba(113,20,57,.08)!important;
+}
+.panel h2{color:#f8eaf0!important}
+.field{background:rgba(8,6,10,.82)!important;border-color:#593044!important;color:#fff!important}
+.field:focus{border-color:#c65a7d!important;box-shadow:0 0 0 3px rgba(198,63,111,.15)!important}
+button{
+ background:linear-gradient(110deg,#c63862 0%,#a91f4b 55%,#741735 100%)!important;
+ box-shadow:0 7px 22px rgba(151,24,69,.24),inset 0 1px rgba(255,255,255,.2)!important;
+}
+button.secondary,.nav button{
+ background:linear-gradient(145deg,#291522,#171019)!important;
+ border:1px solid #593044!important;box-shadow:inset 0 1px rgba(255,255,255,.06)!important;
+}
+button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936)!important;border-color:#a84b6b!important}
+.score{background:linear-gradient(145deg,#21121c,#100b11)!important;border-color:#573044!important}
+.score strong,.code{color:#e68aa6!important;text-shadow:0 0 14px rgba(199,53,103,.25)!important}
+.pill{border-color:#67354c!important;color:#e6a0b5!important;background:rgba(160,38,82,.08)!important}
+#homeStatus,#joinStatus{color:#df91aa!important}
+#coinStage{background:radial-gradient(circle at 50% 0,rgba(151,36,82,.22),transparent 72%),linear-gradient(145deg,#21121c,#100b11)!important;border-color:#573044!important}
+/* Remove legacy orange accents from the coin/game chrome too */
+.coin{background:radial-gradient(circle at 32% 25%,#f5c6d5,#c85b82 48%,#70213f 100%)!important;border-color:#e5a0b8!important;box-shadow:0 8px 0 #48152b,0 13px 28px #0009,inset 0 0 0 3px #fff5!important}
+.coin span{color:#4c1730!important}
+#game .player-head,#game #typePanel,#game #typeNotice,#game #pickerPanel,#game #waitingPanel,#game #answerPanel{
+ border-color:rgba(151,48,86,.46)!important;
+}
+@media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
+
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
