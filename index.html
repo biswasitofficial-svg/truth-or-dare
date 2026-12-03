@@ -687,21 +687,37 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 @media(max-width:380px){.setup-block{padding:11px 8px}.style-option{min-height:88px;padding:9px!important}.interest-options{gap:5px}.interest-options button{padding:7px 8px!important}}
 @media(prefers-reduced-motion:reduce){.question-sticker .sticker-art{animation:none}}
 
+
+/* Per-player preference selection */
+#playerPreferences .setup-label span{float:right;color:#9d8290;font-size:8px;letter-spacing:.7px}
+#playerPreferences [data-player-style],#playerPreferences [data-player-interest]{cursor:pointer}
+#playerPreferences .style-option{min-height:86px}
+#playerPreferences .interest-options button{min-height:34px}
+#playerPreferences .interest-options button.selected{background:#4a2034!important;border-color:#bd6486!important;color:#ffe7ef!important}
+#savePreferencesBtn{width:100%;font-size:10px!important}
+#preferencesStatus{margin:9px 0 0;line-height:1.45}
+#combinedPreferences{margin-top:5px;color:#d7a0b5}
+#startBtn:disabled{opacity:.42;filter:saturate(.45);cursor:not-allowed}
+
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
 <header class="hero"><div class="hero-brandmark" aria-hidden="true"><span>♥</span></div><div class="eyebrow"><span class="hero-eyebrow-line"></span> PRIVATE GAME FOR TWO <span class="hero-eyebrow-line"></span></div><h1>TOD<span>DUO</span></h1><p class="sub">Two players. <span>One spark.</span></p><div class="hero-accent" aria-hidden="true"></div></header>
 <section id="home">
  <div class="panel" id="createRoomPanel"><div class="tag">START TOGETHER</div><h2>Create a private room</h2><p class="tiny">Invite your partner with a private link or code.</p><input id="hostName" class="field" maxlength="32" placeholder="Your name">
- <div class="setup-block"><div class="setup-label">CHOOSE YOUR GAME VIBE</div><div class="style-options"><button type="button" class="style-option selected" data-game-style="friendly" aria-pressed="true"><span class="style-icon">✦</span><b>Friendly</b><small>Fun, curious & easy-going</small></button><button type="button" class="style-option" data-game-style="couple" aria-pressed="false"><span class="style-icon">♡</span><b>Couple</b><small>Sweet & romantic moments</small></button></div>
- <div class="setup-label interest-label">WHAT ARE YOU INTO? <span>OPTIONAL · PICK UP TO 3</span></div><div class="interest-options"><button type="button" data-interest="movies">🎬 Movies</button><button type="button" data-interest="music">🎧 Music</button><button type="button" data-interest="food">🍜 Food</button><button type="button" data-interest="travel">✈️ Travel</button><button type="button" data-interest="gaming">🎮 Gaming</button><button type="button" data-interest="sports">⚽ Sports</button><button type="button" data-interest="creative">🎨 Creative</button><button type="button" data-interest="everyday">🌿 Everyday</button></div></div>
- <button id="createBtn">CREATE ROOM</button><div id="homeStatus" role="status" aria-live="polite"></div></div>
+  <button id="createBtn">CREATE ROOM</button><div id="homeStatus" role="status" aria-live="polite"></div></div>
  <div class="panel"><div class="tag">JOIN YOUR PARTNER</div><h2>Already have an invite?</h2><input id="roomCodeInput" class="field" maxlength="6" placeholder="6-character room code"><input id="guestName" class="field" maxlength="32" placeholder="Your name"><button id="joinBtn" class="secondary">JOIN ROOM</button><div id="joinStatus" role="status" aria-live="polite"></div></div>
 </section>
 <section id="app" class="hidden">
  <div class="panel center" id="roomSharePanel"><span class="pill">YOUR PRIVATE ROOM</span><div class="code" id="roomCodeLabel"></div><div class="sub" id="players"></div><input id="inviteLink" class="field" readonly><button id="copyBtn" class="secondary">COPY INVITE LINK</button><div class="tiny">Share this link with your partner.</div></div>
  <nav class="nav" id="nav"><button data-screen="lobby" class="active">LOBBY</button><button data-screen="game">PLAY</button><button data-screen="score">SCORE</button><button data-screen="settings" id="settingsTab">HOST SETTINGS</button></nav>
- <section id="lobby" class="screen panel"><div class="tag">READY?</div><h2>Set the mood</h2><div class="row"><button class="secondary env" data-env="indoor">INDOOR</button><button class="secondary env" data-env="outdoor">OUTDOOR</button><button class="secondary env" data-env="public">PUBLIC</button></div><p class="tiny" id="envLabel">Indoor</p><div class="divider"></div><div class="turn" id="lobbyTurn">Waiting for your partner…</div><div id="coinStage"><div class="coin" id="gameCoin" aria-label="Coin"><span id="coinFace">?</span></div><div id="coinCaption">Flip to decide who goes first</div><div id="coinResult" aria-live="polite"></div></div><button id="startBtn">FLIP COIN &amp; START</button></section>
+ <section id="lobby" class="screen panel"><div class="tag">READY?</div><h2>Set the mood</h2>
+ <div class="setup-block" id="playerPreferences"><div class="setup-label">YOUR GAME STYLE <span id="prefRoleLabel">PLAYER</span></div>
+ <div class="style-options"><button type="button" class="style-option" data-player-style="friendly"><span class="style-icon">✦</span><b>Friendly</b><small>Fun, curious & easy-going</small></button><button type="button" class="style-option" data-player-style="couple"><span class="style-icon">♡</span><b>Couple</b><small>Sweet & romantic moments</small></button></div>
+ <div class="setup-label interest-label">YOUR INTERESTS <span>OPTIONAL · PICK UP TO 3</span></div><div class="interest-options"><button type="button" data-player-interest="movies">🎬 Movies</button><button type="button" data-player-interest="music">🎧 Music</button><button type="button" data-player-interest="food">🍜 Food</button><button type="button" data-player-interest="travel">✈️ Travel</button><button type="button" data-player-interest="gaming">🎮 Gaming</button><button type="button" data-player-interest="sports">⚽ Sports</button><button type="button" data-player-interest="creative">🎨 Creative</button><button type="button" data-player-interest="everyday">🌿 Everyday</button></div>
+ <button type="button" id="savePreferencesBtn" class="secondary" style="margin-top:12px">SAVE MY PREFERENCES</button><p class="tiny" id="preferencesStatus">Both players choose separately. Couple mode starts only when both agree.</p>
+ <div class="tiny" id="combinedPreferences"></div></div>
+ <div class="row"><button class="secondary env" data-env="indoor">INDOOR</button><button class="secondary env" data-env="outdoor">OUTDOOR</button><button class="secondary env" data-env="public">PUBLIC</button></div><p class="tiny" id="envLabel">Indoor</p><div class="divider"></div><div class="turn" id="lobbyTurn">Waiting for your partner…</div><div id="coinStage"><div class="coin" id="gameCoin" aria-label="Coin"><span id="coinFace">?</span></div><div id="coinCaption">Flip to decide who goes first</div><div id="coinResult" aria-live="polite"></div></div><button id="startBtn">FLIP COIN &amp; START</button></section>
  <section id="settings" class="screen panel hidden"><div class="tag">PRIVATE · HOST ONLY</div><h2>Your secret questions</h2><p class="tiny">Only the selected challenge is shared. Your partner will see every prompt in the same app style, with no source label.</p><label class="section-title">TRUTH QUESTIONS</label><textarea id="truths" class="field" placeholder="English question | বাংলা সাবটাইটেল&#10;What was your first impression of me? | আমাকে প্রথম দেখার পর তোমার কী ধারণা হয়েছিল?"></textarea><label class="section-title">DARES</label><textarea id="dares" class="field" placeholder="English dare | বাংলা সাবটাইটেল&#10;Give me your sweetest compliment. | আমাকে তোমার সবচেয়ে সুন্দর প্রশংসাটি করো।"></textarea><button id="saveBtn">SAVE PRIVATE CHALLENGES</button><div class="tiny" id="saveStatus"></div><div class="host-only tiny">Keep each challenge under 10 minutes, comfortable for both, and easy to skip.</div></section>
  <section id="game" class="screen hidden">
   <div class="panel center"><span class="pill">ROUND <span id="round">1</span></span><div class="turn" id="turn">Your turn</div><div id="pickRow" class="row"><button id="truthBtn" class="soft">TRUTH</button><button id="dareBtn">DARE</button></div><div id="promptCard" class="hidden"><div class="tag" id="kind"></div><div class="question" id="question">Your question appears here.</div><div class="translation" id="questionBn"></div><textarea id="answer" class="field hidden" placeholder="Your answer (only on this phone)"></textarea><div class="row"><button id="completeBtn">DONE</button><button id="skipBtn" class="secondary">SKIP</button></div><p class="tiny">Your comfort comes first. You can always skip.</p></div><div id="gameStatus" class="status"></div></div>
@@ -743,21 +759,55 @@ async function rpc(n,a){
 function status(t){$('gameStatus').textContent=t}
 function setScreen(name){document.querySelectorAll('.screen').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));}
 function openRoom(c,t,r){roomCode=c;token=t;role=r;try{localStorage.setItem(sessionKey(c),JSON.stringify({token:t,role:r}))}catch(e){console.warn('Session storage unavailable',e)}$('home').classList.add('hidden');$('app').classList.remove('hidden');$('roomCodeLabel').textContent=c;$('settingsTab').classList.toggle('hidden',r!=='host');document.querySelectorAll('.env').forEach(b=>b.classList.toggle('hidden',r!=='host'));const inviteUrl=location.origin+location.pathname+'?room='+encodeURIComponent(c);$('inviteLink').value=inviteUrl;setScreen('lobby');refresh();if(poller)clearInterval(poller);poller=setInterval(refresh,1800)}
-async function refresh(){if(!roomCode||working)return;try{state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});$('players').textContent=state.guest_name?state.host_name+' ♥ '+state.guest_name:state.host_name+' · Waiting for partner';$('round').textContent=state.round_no;$('turn').textContent=state.ready?(state.is_my_turn?'IT IS YOUR TURN ♥':'WAITING FOR '+(state.current_turn==='host'?state.host_name:state.guest_name).toUpperCase()):'WAITING FOR YOUR PARTNER';$('lobbyTurn').textContent=state.ready?'Both players are here. Ready when you are.':'Share your invite link to bring your partner in.';$('envLabel').textContent='Environment: '+state.environment;$('answer').classList.toggle('hidden',state.current_type!=='truth');$('pickRow').classList.toggle('hidden',!state.ready||!state.is_my_turn||!!state.current_prompt);$('promptCard').classList.toggle('hidden',!state.current_prompt);if(state.current_prompt){$('kind').textContent=state.current_type.toUpperCase();$('question').textContent=state.current_prompt;$('questionBn').textContent=state.current_prompt_bn||'';$('completeBtn').textContent=state.current_type==='truth'?'ANSWERED':'DARE COMPLETED';}renderScores();if(state.current_prompt&&$('game').classList.contains('hidden'))setScreen('game');}catch(e){status(e.message||'Connection issue.');}}
+async function refresh(){if(!roomCode||working)return;try{state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});$('players').textContent=state.guest_name?state.host_name+' ♥ '+state.guest_name:state.host_name+' · Waiting for partner';renderPlayerPreferences();$('round').textContent=state.round_no;$('turn').textContent=state.ready?(state.is_my_turn?'IT IS YOUR TURN ♥':'WAITING FOR '+(state.current_turn==='host'?state.host_name:state.guest_name).toUpperCase()):'WAITING FOR YOUR PARTNER';$('lobbyTurn').textContent=state.ready?(state.host_preferences_set&&state.guest_preferences_set?'Both players are ready. Host can start the game.':'Both players are here. Choose and save your own game style first.'):'Share your invite link to bring your partner in.';$('startBtn').classList.toggle('hidden',role!=='host');$('startBtn').disabled=!(state.ready&&state.host_preferences_set&&state.guest_preferences_set);$('envLabel').textContent='Environment: '+state.environment;$('answer').classList.toggle('hidden',state.current_type!=='truth');$('pickRow').classList.toggle('hidden',!state.ready||!state.is_my_turn||!!state.current_prompt);$('promptCard').classList.toggle('hidden',!state.current_prompt);if(state.current_prompt){$('kind').textContent=state.current_type.toUpperCase();$('question').textContent=state.current_prompt;$('questionBn').textContent=state.current_prompt_bn||'';$('completeBtn').textContent=state.current_type==='truth'?'ANSWERED':'DARE COMPLETED';}renderScores();if(state.current_prompt&&$('game').classList.contains('hidden'))setScreen('game');}catch(e){status(e.message||'Connection issue.');}}
 function renderScores(){if(!state)return;const s=state.scores||{},h=s.host||{},g=s.guest||{};const players=[{name:state.host_name,data:h},{name:state.guest_name||'Partner',data:g}];$('scoreGrid').innerHTML=players.map(p=>'<div class="score"><div class="tiny">'+escapeHtml(p.name)+'</div><small>TRUTH ANSWERS</small><strong>'+p.data.truth+'</strong><small>DARES COMPLETED / ACCEPTED</small><strong>'+p.data.completed+' / '+p.data.accepted+'</strong><small>SKIPPED</small><strong>'+p.data.skips+'</strong></div>').join('')}
 
-let selectedGameStyle='friendly';
-const selectedGameInterests=new Set();
-document.querySelectorAll('[data-game-style]').forEach(btn=>btn.addEventListener('click',()=>{
- selectedGameStyle=btn.dataset.gameStyle;
- document.querySelectorAll('[data-game-style]').forEach(x=>{const on=x===btn;x.classList.toggle('selected',on);x.setAttribute('aria-pressed',String(on))});
+let selectedPlayerStyle='friendly';
+const selectedPlayerInterests=new Set();
+let preferencesLoadedFor='';
+function renderPlayerPreferences(){
+ if(!state)return;
+ const saved=state.my_game_style;
+ const key=roomCode+'|'+role+'|'+String(saved||'unset')+'|'+JSON.stringify(state.my_game_interests||[]);
+ if(key!==preferencesLoadedFor){
+  preferencesLoadedFor=key;
+  selectedPlayerStyle=saved||'friendly';
+  selectedPlayerInterests.clear();
+  (state.my_game_interests||[]).forEach(x=>selectedPlayerInterests.add(x));
+ }
+ document.querySelectorAll('[data-player-style]').forEach(btn=>btn.classList.toggle('selected',btn.dataset.playerStyle===selectedPlayerStyle));
+ document.querySelectorAll('[data-player-interest]').forEach(btn=>btn.classList.toggle('selected',selectedPlayerInterests.has(btn.dataset.playerInterest)));
+ $('prefRoleLabel').textContent=role==='host'?'HOST · YOUR CHOICE':'GUEST · YOUR CHOICE';
+ const both=state.host_preferences_set&&state.guest_preferences_set;
+ $('preferencesStatus').textContent=both
+  ?'Both choices saved. Couple mode is active only if both selected Couple.'
+  :'Waiting for '+(!state.host_preferences_set?'Host':'Guest')+' to save their choice'+(!state.guest_preferences_set&&!state.host_preferences_set?'s':'')+'.';
+ $('combinedPreferences').textContent='Current room mode: '+(state.game_style==='couple'?'Couple':'Friendly')+' · Shared interests: '+((state.game_interests||[]).join(', ')||'Open mix');
+}
+document.querySelectorAll('[data-player-style]').forEach(btn=>btn.addEventListener('click',()=>{
+ if(state?.game_started)return;
+ selectedPlayerStyle=btn.dataset.playerStyle;
+ document.querySelectorAll('[data-player-style]').forEach(x=>x.classList.toggle('selected',x===btn));
 }));
-document.querySelectorAll('[data-interest]').forEach(btn=>btn.addEventListener('click',()=>{
- const key=btn.dataset.interest;
- if(selectedGameInterests.has(key)){selectedGameInterests.delete(key);btn.classList.remove('selected')}
- else if(selectedGameInterests.size<3){selectedGameInterests.add(key);btn.classList.add('selected')}
+document.querySelectorAll('[data-player-interest]').forEach(btn=>btn.addEventListener('click',()=>{
+ if(state?.game_started)return;
+ const key=btn.dataset.playerInterest;
+ if(selectedPlayerInterests.has(key)){selectedPlayerInterests.delete(key);btn.classList.remove('selected')}
+ else if(selectedPlayerInterests.size<3){selectedPlayerInterests.add(key);btn.classList.add('selected')}
  else toast('Choose up to three interests.');
 }));
+async function savePlayerPreferences(){
+ const b=$('savePreferencesBtn');if(b.disabled)return;
+ b.disabled=true;b.textContent='SAVING…';
+ try{
+  await rpc('tod_set_preferences',{p_code:roomCode,p_token:token,p_style:selectedPlayerStyle,p_interests:Array.from(selectedPlayerInterests)});
+  preferencesLoadedFor='';
+  await refresh();
+  toast('Your preferences are saved.','success');
+ }catch(e){toast(e.message||'Could not save your preferences.','error','SAVE FAILED')}
+ finally{b.disabled=false;b.textContent='SAVE MY PREFERENCES'}
+}
+$('savePreferencesBtn').onclick=savePlayerPreferences;
 function promptSticker(prompt,type){
  const p=String(prompt||'').toLowerCase();
  let item={emoji:type==='dare'?'🎯':'💭',label:type==='dare'?'YOUR MOMENT':'GET CURIOUS'};
@@ -773,7 +823,7 @@ function promptSticker(prompt,type){
  return '<div class="sticker-art" aria-hidden="true">'+item.emoji+'</div><span class="sticker-caption">'+item.label+'</span>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function create(){const n=$('hostName').value.trim();$('homeStatus').textContent='';if(!n){$('homeStatus').textContent='Please enter your name first.';$('hostName').focus();return}const b=$('createBtn');b.disabled=true;b.textContent='CREATING ROOM…';try{const t=makeToken(),r=await rpc('tod_create_room',{p_name:n,p_token:t});if(!r?.code)throw new Error('The room was created without a valid code. Please retry.');await rpc('tod_set_preferences',{p_code:r.code,p_token:t,p_style:selectedGameStyle,p_interests:Array.from(selectedGameInterests)});openRoom(r.code,t,'host')}catch(e){$('homeStatus').textContent='Could not create room: '+(e.message||'Please try again.');toast(e.message||'Could not create room.','error','ROOM CREATION FAILED');console.error('Create room failed',e)}finally{b.disabled=false;b.textContent='CREATE ROOM'}}
+async function create(){const n=$('hostName').value.trim();$('homeStatus').textContent='';if(!n){$('homeStatus').textContent='Please enter your name first.';$('hostName').focus();return}const b=$('createBtn');b.disabled=true;b.textContent='CREATING ROOM…';try{const t=makeToken(),r=await rpc('tod_create_room',{p_name:n,p_token:t});if(!r?.code)throw new Error('The room was created without a valid code. Please retry.');openRoom(r.code,t,'host')}catch(e){$('homeStatus').textContent='Could not create room: '+(e.message||'Please try again.');toast(e.message||'Could not create room.','error','ROOM CREATION FAILED');console.error('Create room failed',e)}finally{b.disabled=false;b.textContent='CREATE ROOM'}}
 async function join(){const c=$('roomCodeInput').value.trim().toUpperCase(),n=$('guestName').value.trim();$('joinStatus').textContent='';if(!/^[A-Z0-9]{6}$/.test(c)||!n){$('joinStatus').textContent='Enter your name and the 6-character room code.';return}const b=$('joinBtn');b.disabled=true;b.textContent='JOINING…';try{const t=makeToken();await rpc('tod_join_room',{p_code:c,p_name:n,p_token:t});openRoom(c,t,'guest')}catch(e){$('joinStatus').textContent='Could not join room: '+(e.message||'Please try again.');toast(e.message||'Could not join room.','error','JOIN FAILED');console.error('Join room failed',e)}finally{b.disabled=false;b.textContent='JOIN ROOM'}}
 function parseList(id){return $(id).value.split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{const i=line.indexOf('|');return {en:(i<0?line:line.slice(0,i)).trim(),bn:(i<0?'':line.slice(i+1)).trim()}})}
 async function loadPrivate(){try{const a=await rpc('tod_get_challenges',{p_code:roomCode,p_token:token,p_type:'truth'}),b=await rpc('tod_get_challenges',{p_code:roomCode,p_token:token,p_type:'dare'});$('truths').value=a.map(x=>x.en+' | '+(x.bn||'')).join('\n');$('dares').value=b.map(x=>x.en+' | '+(x.bn||'')).join('\n')}catch(e){$('saveStatus').textContent=e.message||'Could not load private challenges.';toast(e.message||'Could not load private challenges.','error','SETTINGS ERROR')}}
@@ -992,6 +1042,7 @@ window.addEventListener('pagehide',()=>{mediaStream?.getTracks().forEach(t=>t.st
 async function startGame(){
  if(role!=='host'||working)return;
  if(!state?.ready){toast('Waiting for your partner to join.');return}
+ if(!state.host_preferences_set||!state.guest_preferences_set){toast('Both players must save their own preferences first.');return}
  working=true;const btn=$('startBtn'),coin=$('gameCoin'),face=$('coinFace');
  btn.disabled=true;btn.textContent='FLIPPING…';$('coinResult').textContent='';$('coinCaption').textContent='Let fate choose the first player';
  coin.classList.remove('flipping');void coin.offsetWidth;coin.classList.add('flipping');
