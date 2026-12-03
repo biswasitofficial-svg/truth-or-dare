@@ -977,6 +977,7 @@ async function loadEvidence(id){if(!id||id===evidenceCacheId||id===evidenceLoadP
 function renderNewGame(old){
  const me=state.role,active=state.current_turn,phase=state.phase;
  if(phase!=='choose_prompt'&&window.promptFallbackTimer){clearTimeout(window.promptFallbackTimer);window.promptFallbackTimer=null;window.promptFallbackKey='';}
+ if(typeof expandPrivateChat==='function'&&!chatIdleTimer)expandPrivateChat();
  $('chatBox').classList.add('chat-active');$('game').querySelector('.game-state').classList.add('chat-open');
  const sig=phase+'|'+state.current_type+'|'+(state.current_prompt||'')+'|'+(state.answer_submitted?'1':'0')+'|'+(state.evidence_kind||'');
  lastRoundSignature=sig;
@@ -1248,9 +1249,9 @@ $('sendChat').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(
 let chatIdleTimer=null;
 function expandPrivateChat(){const box=$('chatBox');if(!box)return;box.classList.remove('chat-minimized');if(chatIdleTimer)clearTimeout(chatIdleTimer);chatIdleTimer=setTimeout(()=>{if(!box.contains(document.activeElement))box.classList.add('chat-minimized')},3800)}
 function notePrivateChatActivity(){expandPrivateChat()}
-$('chatBox').querySelector('.chat-head').addEventListener('click',()=>{if($('chatBox').classList.contains('chat-minimized'))expandPrivateChat();else if(chatIdleTimer)clearTimeout(chatIdleTimer)});
-['pointerdown','touchstart','keydown','input'].forEach(evt=>$('chatBox').addEventListener(evt,e=>{if(e.target.closest('.chat-head')&&evt==='pointerdown')return;notePrivateChatActivity()},{passive:true}));
-$('chatInput').addEventListener('focus',notePrivateChatActivity);
+$('chatBox').querySelector('.chat-head').addEventListener('click',()=>{if($('chatBox').classList.contains('chat-minimized'))expandPrivateChat()});
+['pointerdown','touchstart','keydown','input'].forEach(evt=>$('chatBox').addEventListener(evt,e=>{if(e.target.closest('.chat-head'))return;notePrivateChatActivity()},{passive:true}));
+$('chatInput').addEventListener('focus',notePrivateChatActivity);$('chatInput').addEventListener('blur',()=>setTimeout(expandPrivateChat,250));
 $('sendChat').addEventListener('click',notePrivateChatActivity);
 $('chatCamera').addEventListener('click',notePrivateChatActivity);
 $('chatVoice').addEventListener('click',notePrivateChatActivity);
