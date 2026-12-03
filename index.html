@@ -729,6 +729,23 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 #game .player-avatar{width:32px;height:32px;flex-basis:32px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(145deg,#ff536f,#8d2347);border:1px solid #ff9aaa;box-shadow:0 3px 10px #ff365333}
 #game .player-two-icon{background:linear-gradient(145deg,#b65b91,#57214f);border-color:#df9ac5}
 #game .player-meta b{max-width:clamp(48px,22vw,100px)}
+
+/* Final mobile interaction refinements */
+#playerPreferences #savePreferencesBtn{display:none!important}
+#game .player-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important}
+#game .player-chip:first-child{justify-content:flex-start!important}
+#game #guestPlayer{justify-content:flex-end!important;flex-direction:row!important}
+#game #guestPlayer .player-avatar{order:2}#game #guestPlayer .player-meta{order:1;text-align:right;align-items:flex-end}
+#game .round-pill{min-width:65px;text-align:center;font-size:10px!important}
+#game .chat-box{border-top:0!important;box-shadow:0 -8px 24px #0007!important}
+#game .chat-box:before,#game .chat-box:after{display:none!important;content:none!important}
+#game .chat-box.keyboard-hidden{display:none!important}
+#game .answer-actions{display:block!important;margin-top:10px!important}
+#game #completeBtn{display:block!important;width:100%!important;min-height:54px!important;height:54px!important;font-size:13px!important}
+#game #skipBtn{display:inline!important;width:auto!important;height:auto!important;min-height:0!important;margin:7px auto 0!important;padding:3px 8px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#b99eaa!important;font-size:10px!important;text-decoration:underline!important;letter-spacing:0!important}
+#game #skipBtn.hidden{display:none!important}
+#game .reaction-row{display:flex;justify-content:center;gap:14px;margin:18px auto 4px}
+#game .reaction-row button{width:54px;height:54px;min-height:54px;margin:0;padding:0;border-radius:50%;font-size:23px;letter-spacing:0;background:linear-gradient(145deg,#351322,#160a10);border:1px solid #713047}
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -745,7 +762,7 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
  <div class="setup-block" id="playerPreferences"><div class="setup-label">YOUR GAME STYLE <span id="prefRoleLabel">PLAYER</span></div>
  <div class="style-options"><button type="button" class="style-option" data-player-style="friendly"><span class="style-icon">✦</span><b>Friendly</b><small>Fun, curious & easy-going</small></button><button type="button" class="style-option" data-player-style="couple"><span class="style-icon">♡</span><b>Couple</b><small>Sweet & romantic moments</small></button></div>
  <div class="setup-label interest-label">YOUR INTERESTS <span>OPTIONAL · PICK UP TO 3</span></div><div class="interest-options"><button type="button" data-player-interest="movies">🎬 Movies</button><button type="button" data-player-interest="music">🎧 Music</button><button type="button" data-player-interest="food">🍜 Food</button><button type="button" data-player-interest="travel">✈️ Travel</button><button type="button" data-player-interest="gaming">🎮 Gaming</button><button type="button" data-player-interest="sports">⚽ Sports</button><button type="button" data-player-interest="creative">🎨 Creative</button><button type="button" data-player-interest="everyday">🌿 Everyday</button></div>
- <button type="button" id="savePreferencesBtn" class="secondary" style="margin-top:12px">SAVE MY PREFERENCES</button><p class="tiny" id="preferencesStatus">Both players choose separately. Couple mode starts only when both agree.</p>
+ <p class="tiny" id="preferencesStatus">Both players choose separately. Couple mode starts only when both agree.</p>
  <div class="tiny" id="combinedPreferences"></div></div>
  <div class="row"><button class="secondary env" data-env="indoor">INDOOR</button><button class="secondary env" data-env="outdoor">OUTDOOR</button><button class="secondary env" data-env="public">PUBLIC</button></div><p class="tiny" id="envLabel">Indoor</p><div class="divider"></div><div class="turn" id="lobbyTurn">Waiting for your partner…</div><div id="coinStage"><div class="coin" id="gameCoin" aria-label="Coin"><span id="coinFace">?</span></div><div id="coinCaption">Flip to decide who goes first</div><div id="coinResult" aria-live="polite"></div></div><button id="startBtn">FLIP COIN &amp; START</button></section>
  <section id="settings" class="screen panel hidden"><div class="tag">PRIVATE · HOST ONLY</div><h2>Your secret questions</h2><p class="tiny">Only the selected challenge is shared. Your partner will see every prompt in the same app style, with no source label.</p><label class="section-title">TRUTH QUESTIONS</label><textarea id="truths" class="field" placeholder="English question | বাংলা সাবটাইটেল&#10;What was your first impression of me? | আমাকে প্রথম দেখার পর তোমার কী ধারণা হয়েছিল?"></textarea><label class="section-title">DARES</label><textarea id="dares" class="field" placeholder="English dare | বাংলা সাবটাইটেল&#10;Give me your sweetest compliment. | আমাকে তোমার সবচেয়ে সুন্দর প্রশংসাটি করো।"></textarea><button id="saveBtn">SAVE PRIVATE CHALLENGES</button><div class="tiny" id="saveStatus"></div><div class="host-only tiny">Keep each challenge under 10 minutes, comfortable for both, and easy to skip.</div></section>
@@ -789,7 +806,7 @@ async function rpc(n,a){
 function status(t){$('gameStatus').textContent=t}
 function setScreen(name){document.querySelectorAll('.screen').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));}
 function openRoom(c,t,r){roomCode=c;token=t;role=r;chatSeenIds=new Set();chatSeenInitialized=false;resultsShown=false;try{localStorage.setItem(sessionKey(c),JSON.stringify({token:t,role:r}))}catch(e){console.warn('Session storage unavailable',e)}$('home').classList.add('hidden');$('app').classList.remove('hidden');$('roomCodeLabel').textContent=c;$('settingsTab').classList.toggle('hidden',r!=='host');document.querySelectorAll('.env').forEach(b=>b.classList.toggle('hidden',r!=='host'));const inviteUrl=location.origin+location.pathname+'?room='+encodeURIComponent(c);$('inviteLink').value=inviteUrl;setScreen('lobby');refresh();if(poller)clearInterval(poller);poller=setInterval(refresh,1800)}
-async function refresh(){if(!roomCode||working)return;try{state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});$('players').textContent=state.guest_name?state.host_name+' ♥ '+state.guest_name:state.host_name+' · Waiting for partner';renderPlayerPreferences();$('round').textContent=state.round_no;$('turn').textContent=state.ready?(state.is_my_turn?'IT IS YOUR TURN ♥':'WAITING FOR '+(state.current_turn==='host'?state.host_name:state.guest_name).toUpperCase()):'WAITING FOR YOUR PARTNER';$('lobbyTurn').textContent=state.ready?(state.host_preferences_set&&state.guest_preferences_set?'Both players are ready. Either player can flip the coin.':'Both players are here. Choose and save your own game style first.'):'Share your invite link to bring your partner in.';$('startBtn').classList.remove('hidden');$('startBtn').disabled=!(state.ready&&state.host_preferences_set&&state.guest_preferences_set);$('envLabel').textContent='Environment: '+state.environment;$('answer').classList.toggle('hidden',state.current_type!=='truth');$('pickRow').classList.toggle('hidden',!state.ready||!state.is_my_turn||!!state.current_prompt);$('promptCard').classList.toggle('hidden',!state.current_prompt);if(state.current_prompt){$('kind').textContent=state.current_type.toUpperCase();$('question').textContent=state.current_prompt;$('questionBn').textContent=state.current_prompt_bn||'';$('completeBtn').textContent=state.current_type==='truth'?'ANSWERED':'DARE COMPLETED';}renderScores();if(state.current_prompt&&$('game').classList.contains('hidden'))setScreen('game');}catch(e){status(e.message||'Connection issue.');}}
+async function refresh(){if(!roomCode||working)return;try{state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});$('players').textContent=state.guest_name?state.host_name+' ♥ '+state.guest_name:state.host_name+' · Waiting for partner';renderPlayerPreferences();$('round').textContent=state.round_no;$('turn').textContent=state.ready?(state.is_my_turn?'IT IS YOUR TURN ♥':'WAITING FOR '+(state.current_turn==='host'?state.host_name:state.guest_name).toUpperCase()):'WAITING FOR YOUR PARTNER';$('lobbyTurn').textContent=state.ready?(state.host_preferences_set&&state.guest_preferences_set?'Both players are ready. Either player can flip the coin.':'Both players are here. Choose and save your own game style first.'):'Share your invite link to bring your partner in.';$('startBtn').classList.toggle('hidden',!!state.game_started);$('startBtn').textContent='কয়েন ফ্লিপ করো';$('startBtn').disabled=!(state.ready&&state.host_preferences_set&&state.guest_preferences_set);$('envLabel').textContent='Environment: '+state.environment;$('answer').classList.toggle('hidden',state.current_type!=='truth');$('pickRow').classList.toggle('hidden',!state.ready||!state.is_my_turn||!!state.current_prompt);$('promptCard').classList.toggle('hidden',!state.current_prompt);if(state.current_prompt){$('kind').textContent=state.current_type.toUpperCase();$('question').textContent=state.current_prompt;$('questionBn').textContent=state.current_prompt_bn||'';$('completeBtn').textContent=state.current_type==='truth'?'ANSWERED':'DARE COMPLETED';}renderScores();if(state.current_prompt&&$('game').classList.contains('hidden'))setScreen('game');}catch(e){status(e.message||'Connection issue.');}}
 function renderScores(){if(!state)return;const s=state.scores||{},h=s.host||{},g=s.guest||{};const players=[{name:state.host_name,data:h},{name:state.guest_name||'Partner',data:g}];$('scoreGrid').innerHTML=players.map(p=>'<div class="score"><div class="tiny">'+escapeHtml(p.name)+'</div><small>TRUTH ANSWERS</small><strong>'+p.data.truth+'</strong><small>DARES COMPLETED / ACCEPTED</small><strong>'+p.data.completed+' / '+p.data.accepted+'</strong><small>SKIPPED</small><strong>'+p.data.skips+'</strong></div>').join('')}
 
 let selectedPlayerStyle='friendly';
@@ -817,14 +834,14 @@ function renderPlayerPreferences(){
 document.querySelectorAll('[data-player-style]').forEach(btn=>btn.addEventListener('click',()=>{
  if(state?.game_started)return;
  selectedPlayerStyle=btn.dataset.playerStyle;
- document.querySelectorAll('[data-player-style]').forEach(x=>x.classList.toggle('selected',x===btn));
+ document.querySelectorAll('[data-player-style]').forEach(x=>x.classList.toggle('selected',x===btn));autoSavePlayerPreferences();
 }));
 document.querySelectorAll('[data-player-interest]').forEach(btn=>btn.addEventListener('click',()=>{
  if(state?.game_started)return;
  const key=btn.dataset.playerInterest;
  if(selectedPlayerInterests.has(key)){selectedPlayerInterests.delete(key);btn.classList.remove('selected')}
  else if(selectedPlayerInterests.size<3){selectedPlayerInterests.add(key);btn.classList.add('selected')}
- else toast('Choose up to three interests.');
+ else{toast('সর্বোচ্চ ৩টা পছন্দ বেছে নিতে পারবে।');return}autoSavePlayerPreferences();
 }));
 async function savePlayerPreferences(){
  const b=$('savePreferencesBtn');if(b.disabled)return;
@@ -837,7 +854,9 @@ async function savePlayerPreferences(){
  }catch(e){toast(e.message||'Could not save your preferences.','error','SAVE FAILED')}
  finally{b.disabled=false;b.textContent='SAVE MY PREFERENCES'}
 }
-$('savePreferencesBtn').onclick=savePlayerPreferences;
+$('savePreferencesBtn')?.remove();
+let preferenceSaveChain=Promise.resolve();
+function autoSavePlayerPreferences(){if(!roomCode||state?.game_started)return;const style=selectedPlayerStyle,interests=Array.from(selectedPlayerInterests);preferenceSaveChain=preferenceSaveChain.then(async()=>{try{await rpc('tod_set_preferences',{p_code:roomCode,p_token:token,p_style:style,p_interests:interests});preferencesLoadedFor='';await refresh()}catch(e){toast(e.message||'পছন্দ সেভ করা যায়নি।')}})}
 const guestAdultPrompts={
  truth:[
   {en:'Have you ever hooked up with someone you barely knew?',bn:'এমন কারও সঙ্গে কি কখনো ঘনিষ্ঠ হয়েছ, যাকে খুব একটা চিনতে না?'},
@@ -942,8 +961,8 @@ function renderNewGame(old){
  const sig=phase+'|'+state.current_type+'|'+(state.current_prompt||'')+'|'+(state.answer_submitted?'1':'0')+'|'+(state.evidence_kind||'');
  lastRoundSignature=sig;
  ['typePanel','typeNotice','pickerPanel','waitingPanel','answerPanel'].forEach(id=>$(id).classList.add('hidden'));
- $('turn').textContent=active===me?'YOUR TURN ♥':(active==='host'?state.host_name:state.guest_name)+'’S TURN';
- $('hostPlayerName').textContent=state.host_name||'Host';$('guestPlayerName').textContent=state.guest_name||'Partner';$('hostPlayerStatus').textContent=active==='host'?'PLAYING NOW':'PLAYER 1';$('guestPlayerStatus').textContent=active==='guest'?'PLAYING NOW':'PLAYER 2';$('hostPlayer').classList.toggle('is-active',active==='host');$('guestPlayer').classList.toggle('is-active',active==='guest');
+ $('turn').textContent=active===me?'এবার তোমার পালা ♥':(active==='host'?state.host_name:state.guest_name)+'-এর পালা';
+ $('hostPlayerName').textContent=state.host_name||'Host';$('guestPlayerName').textContent=state.guest_name||'Partner';$('hostPlayerStatus').textContent=active==='host'?'এখন খেলছে':'প্লেয়ার ১';$('guestPlayerStatus').textContent=active==='guest'?'এখন খেলছে':'প্লেয়ার ২';$('hostPlayer').classList.toggle('is-active',active==='host');$('guestPlayer').classList.toggle('is-active',active==='guest');const sc=state.scores||{},hs=sc.host||{},gs=sc.guest||{};$('round').textContent=((hs.truth||0)+(hs.completed||0))+' : '+((gs.truth||0)+(gs.completed||0));
  if(phase==='choose_type'){if(me===active)$('typePanel').classList.remove('hidden');else{$('waitingPanel').classList.remove('hidden');$('waitingTitle').textContent='Your partner is choosing';$('waitingText').textContent='They are deciding between Truth and Dare.'}}
  if(phase==='choose_prompt'){
   if(me===active){$('typeNotice').classList.remove('hidden');$('typeNoticeText').textContent='You chose '+state.current_type.toUpperCase()+'. Your partner is picking your challenge.'}
@@ -969,15 +988,15 @@ function renderNewGame(old){
   const revealKey=submitted?String(state.round_no)+'|'+active+'|'+String(state.current_answer||''):'';
   if(revealKey!==lastRevealSignature){
    lastRevealSignature=revealKey;
-   $('submittedNote').innerHTML=submitted?'<div class="tag">'+(state.current_type==='truth'?'ANSWER REVEALED':'DARE COMPLETION REVEALED')+'</div><span class="answer-body">'+escapeHtml(state.current_answer||'')+'</span>'+(mine?'<p class="reveal-wait">Your answer is shared. Waiting for your partner…</p>':'<button class="reveal-continue" data-continue-reveal="1">TAP TO CONTINUE <span aria-hidden="true">→</span></button>'):'';
+   $('submittedNote').innerHTML=submitted?'<div class="tag">'+(state.current_type==='truth'?'ANSWER REVEALED':'DARE COMPLETION REVEALED')+'</div><span class="answer-body">'+escapeHtml(state.current_answer||'')+'</span>'+(mine?'<p class="reveal-wait">Your answer is shared. Waiting for your partner…</p>':''):'';
    if(submitted){$('submittedNote').classList.remove('reveal-in');void $('submittedNote').offsetWidth;$('submittedNote').classList.add('reveal-in')}
   }
-  const revealContinue=$('submittedNote').querySelector('[data-continue-reveal]');
-  if(revealContinue)revealContinue.onclick=()=>finish(state.current_type==='truth'?'truth_answered':'dare_completed');
+  const revealContinue=$('submittedNote').querySelector('[data-continue-reveal]');if(revealContinue)revealContinue.remove();
+  if(submitted&&!mine){$('submittedNote').insertAdjacentHTML('beforeend','<div class="reaction-row"><button type="button" data-react="👎">👎</button><button type="button" data-react="👍">👍</button><button type="button" data-react="❤️">❤️</button></div>');$('submittedNote').querySelectorAll('[data-react]').forEach(btn=>btn.onclick=()=>sendReactionAndContinue(btn.dataset.react));}
   $('evidenceTools').classList.toggle('hidden',!mine||state.current_type!=='dare'||submitted);$('finishTurn').classList.add('hidden');$('skipBtn').classList.toggle('hidden',!mine||submitted);
-  $('completeBtn').textContent=state.current_type==='truth'?'SHARE ANSWER':'COMPLETE DARE';
-  $('answer').placeholder=state.current_type==='truth'?'Type your answer…':'Optional note (you can leave this blank)';
-  $('answerHint').textContent=state.current_type==='truth'?'Only the two of you can see this answer.':'Confirm your Dare when you are done. Proof is optional.';
+  $('completeBtn').textContent=state.current_type==='truth'?'উত্তর পাঠাও':'ডেয়ার শেষ';
+  $('answer').placeholder=state.current_type==='truth'?'এখানে উত্তর লেখো…':'চাইলে কিছু লিখতে পারো…';
+  $('answerHint').textContent=state.current_type==='truth'?'এই উত্তর শুধু তোমরা দুজনই দেখতে পাবে।':'ডেয়ার শেষ হলে জানিয়ে দাও। চাইলে প্রমাণও দিতে পারো।';
   if(state.evidence_id&&state.evidence_id!==evidenceCacheId)loadEvidence(state.evidence_id);if(!state.evidence_id){evidenceCacheId='';evidenceCacheData=''}
   if(state.evidence_id&&evidenceCacheId===state.evidence_id&&evidenceCacheData){$('evidenceShared').classList.remove('hidden');$('evidenceShared').innerHTML='<div class="tag">SHARED '+String(state.evidence_kind||'').toUpperCase()+' PROOF</div>'+(state.evidence_kind==='video'?'<video controls playsinline src="'+evidenceCacheData+'"></video>':'<audio controls src="'+evidenceCacheData+'"></audio>')}else $('evidenceShared').classList.add('hidden');
   if(!mine&&!submitted){$('waitingPanel').classList.remove('hidden');$('waitingTitle').textContent='Your partner is answering';$('waitingText').textContent='Their answer will appear here as soon as they submit it.'}
@@ -1004,6 +1023,7 @@ async function selectPrompt(index){
  catch(e){toast(e.message||'Could not select that recommendation.')}
  finally{working=false;refresh()}
 }
+async function sendReactionAndContinue(reaction){if(working)return;working=true;try{await rpc('tod_send_message',{p_code:roomCode,p_token:token,p_body:reaction,p_attachment_data:null,p_attachment_mime:null,p_attachment_kind:null});await rpc('tod_finish_turn',{p_code:roomCode,p_token:token,p_outcome:state.current_type==='truth'?'truth_answered':'dare_completed'});await refresh()}catch(e){toast(e.message||'পরের পালায় যাওয়া যায়নি।')}finally{working=false;await refresh()}}
 async function finish(outcome){
  if(working)return;
  if(!state?.answer_submitted||state.role===state.current_turn){toast('Wait for your partner to submit and reveal the answer.');return}
@@ -1136,18 +1156,18 @@ async function startGame(){
  if(!state?.ready){toast('Waiting for your partner to join.');return}
  if(!state.host_preferences_set||!state.guest_preferences_set){toast('Both players must save their own preferences first.');return}
  working=true;const btn=$('startBtn'),coin=$('gameCoin'),face=$('coinFace');
- btn.disabled=true;btn.textContent='FLIPPING…';$('coinResult').textContent='';$('coinCaption').textContent='Let fate choose the first player';
+ btn.disabled=true;btn.textContent='ফ্লিপ হচ্ছে…';$('coinResult').textContent='';$('coinCaption').textContent='দেখি, আগে কার পালা আসে';
  coin.classList.remove('flipping');void coin.offsetWidth;coin.classList.add('flipping');
  try{
   const result=await rpc('tod_start_game',{p_code:roomCode,p_token:token});
   const first=result?.first_turn||'host';
-  face.textContent=first==='host'?'H':'T';
-  $('coinCaption').textContent='COIN TOSS';
-  $('coinResult').textContent=(first==='host'?(state.host_name||'Host'):(state.guest_name||'Partner'))+' GOES FIRST';
+  face.textContent=first==='host'?'১':'২';
+  $('coinCaption').textContent='কয়েন ফ্লিপ';
+  $('coinResult').textContent=(first==='host'?(state.host_name||'Host'):(state.guest_name||'Partner'))+' আগে খেলবে';
   await new Promise(resolve=>setTimeout(resolve,650));
   setScreen('game');await refresh();
  }catch(e){$('coinCaption').textContent='Flip to decide who goes first';toast(e.message||'Could not start the game.')}
- finally{working=false;btn.disabled=false;btn.textContent='FLIP COIN & START'}
+ finally{working=false;btn.disabled=false;btn.textContent='কয়েন ফ্লিপ করো'}
 }
 function parseList(id){
  return $(id).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{
@@ -1193,7 +1213,8 @@ $('sendCustomPrompt').onclick=async()=>{
 };
 $('sendChat').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}});
 $('chatCamera').onclick=()=>$('chatMediaInput').click();$('chatMediaInput').onchange=e=>{attachChatFile(e.target.files?.[0]);e.target.value=''};$('chatVoice').onclick=toggleChatVoice;
-if(window.visualViewport){const adjustChatViewport=()=>{const gap=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);document.documentElement.style.setProperty('--keyboard-gap',gap+'px')};window.visualViewport.addEventListener('resize',adjustChatViewport);window.visualViewport.addEventListener('scroll',adjustChatViewport);adjustChatViewport()}
+$('answer').addEventListener('focus',()=>{$('chatBox').classList.add('keyboard-hidden')});$('answer').addEventListener('blur',()=>setTimeout(()=>$('chatBox').classList.remove('keyboard-hidden'),200));
+if(window.visualViewport){const adjustChatViewport=()=>{const gap=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);document.documentElement.style.setProperty('--keyboard-gap',gap+'px');if(gap>100)$('chatBox').classList.add('keyboard-hidden');else if(document.activeElement!==$('answer'))$('chatBox').classList.remove('keyboard-hidden')};window.visualViewport.addEventListener('resize',adjustChatViewport);window.visualViewport.addEventListener('scroll',adjustChatViewport);adjustChatViewport()}
 $('recordAudio').onclick=()=>recordMedia('audio');$('recordVideo').onclick=()=>recordMedia('video');
 $('saveBtn').onclick=save;
 $('polishPrompt').onclick=async()=>{
