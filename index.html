@@ -159,6 +159,7 @@ let evidenceCacheId='',evidenceCacheData='',evidenceLoadPending='';
 async function loadEvidence(id){if(!id||id===evidenceCacheId||id===evidenceLoadPending)return;evidenceLoadPending=id;try{const r=await rpc('tod_get_evidence',{p_code:roomCode,p_token:token});if(r?.evidence_id===id){evidenceCacheId=id;evidenceCacheData=r.evidence_data||'';if(state?.evidence_id===id)renderNewGame(state)}}catch(e){toast(e.message||'Could not load dare proof.')}finally{evidenceLoadPending=''}}
 function renderNewGame(old){
  const me=state.role,active=state.current_turn,phase=state.phase;
+ $('chatBox').classList.toggle('chat-active',phase==='answering');
  const sig=phase+'|'+state.current_type+'|'+(state.current_prompt||'')+'|'+(state.answer_submitted?'1':'0')+'|'+(state.evidence_kind||'');
  if(sig!==lastRoundSignature){$('game').classList.remove('animate');void $('game').offsetWidth;$('game').classList.add('animate');lastRoundSignature=sig}
  ['typePanel','typeNotice','pickerPanel','waitingPanel','answerPanel'].forEach(id=>$(id).classList.add('hidden'));
