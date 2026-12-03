@@ -699,6 +699,25 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 #combinedPreferences{margin-top:5px;color:#d7a0b5}
 #startBtn:disabled{opacity:.42;filter:saturate(.45);cursor:not-allowed}
 
+
+/* Compact preference picker and shared coin toss */
+#playerPreferences{padding:10px 11px;margin:9px 0 12px;border-radius:15px}
+#playerPreferences .setup-label{font-size:8px;margin-bottom:6px;letter-spacing:1.1px}
+#playerPreferences .style-options{gap:6px}
+#playerPreferences .style-option{min-height:66px;padding:7px 9px!important;gap:2px;border-radius:11px!important}
+#playerPreferences .style-option .style-icon{font-size:14px;line-height:1.1}
+#playerPreferences .style-option b{font-size:10px}
+#playerPreferences .style-option small{font-size:8px;line-height:1.2}
+#playerPreferences .interest-label{margin-top:10px;margin-bottom:6px}
+#playerPreferences .interest-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#playerPreferences .interest-options button{min-width:0;min-height:29px;padding:5px 3px!important;font-size:8px!important;white-space:nowrap}
+#playerPreferences #savePreferencesBtn{min-height:35px;margin-top:8px!important;padding:8px!important;font-size:9px!important}
+#playerPreferences #preferencesStatus{margin-top:6px;font-size:9px;line-height:1.3}
+#playerPreferences #combinedPreferences{margin-top:3px;font-size:8px;line-height:1.3}
+#coinStage{padding:12px 10px 7px}
+#startBtn.hidden{display:none}
+@media(max-width:350px){#playerPreferences .interest-options{grid-template-columns:repeat(2,minmax(0,1fr))}#playerPreferences .interest-options button{font-size:9px!important}}
+
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -759,7 +778,7 @@ async function rpc(n,a){
 function status(t){$('gameStatus').textContent=t}
 function setScreen(name){document.querySelectorAll('.screen').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));}
 function openRoom(c,t,r){roomCode=c;token=t;role=r;try{localStorage.setItem(sessionKey(c),JSON.stringify({token:t,role:r}))}catch(e){console.warn('Session storage unavailable',e)}$('home').classList.add('hidden');$('app').classList.remove('hidden');$('roomCodeLabel').textContent=c;$('settingsTab').classList.toggle('hidden',r!=='host');document.querySelectorAll('.env').forEach(b=>b.classList.toggle('hidden',r!=='host'));const inviteUrl=location.origin+location.pathname+'?room='+encodeURIComponent(c);$('inviteLink').value=inviteUrl;setScreen('lobby');refresh();if(poller)clearInterval(poller);poller=setInterval(refresh,1800)}
-async function refresh(){if(!roomCode||working)return;try{state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});$('players').textContent=state.guest_name?state.host_name+' ♥ '+state.guest_name:state.host_name+' · Waiting for partner';renderPlayerPreferences();$('round').textContent=state.round_no;$('turn').textContent=state.ready?(state.is_my_turn?'IT IS YOUR TURN ♥':'WAITING FOR '+(state.current_turn==='host'?state.host_name:state.guest_name).toUpperCase()):'WAITING FOR YOUR PARTNER';$('lobbyTurn').textContent=state.ready?(state.host_preferences_set&&state.guest_preferences_set?'Both players are ready. Host can start the game.':'Both players are here. Choose and save your own game style first.'):'Share your invite link to bring your partner in.';$('startBtn').classList.toggle('hidden',role!=='host');$('startBtn').disabled=!(state.ready&&state.host_preferences_set&&state.guest_preferences_set);$('envLabel').textContent='Environment: '+state.environment;$('answer').classList.toggle('hidden',state.current_type!=='truth');$('pickRow').classList.toggle('hidden',!state.ready||!state.is_my_turn||!!state.current_prompt);$('promptCard').classList.toggle('hidden',!state.current_prompt);if(state.current_prompt){$('kind').textContent=state.current_type.toUpperCase();$('question').textContent=state.current_prompt;$('questionBn').textContent=state.current_prompt_bn||'';$('completeBtn').textContent=state.current_type==='truth'?'ANSWERED':'DARE COMPLETED';}renderScores();if(state.current_prompt&&$('game').classList.contains('hidden'))setScreen('game');}catch(e){status(e.message||'Connection issue.');}}
+async function refresh(){if(!roomCode||working)return;try{state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});$('players').textContent=state.guest_name?state.host_name+' ♥ '+state.guest_name:state.host_name+' · Waiting for partner';renderPlayerPreferences();$('round').textContent=state.round_no;$('turn').textContent=state.ready?(state.is_my_turn?'IT IS YOUR TURN ♥':'WAITING FOR '+(state.current_turn==='host'?state.host_name:state.guest_name).toUpperCase()):'WAITING FOR YOUR PARTNER';$('lobbyTurn').textContent=state.ready?(state.host_preferences_set&&state.guest_preferences_set?'Both players are ready. Either player can flip the coin.':'Both players are here. Choose and save your own game style first.'):'Share your invite link to bring your partner in.';$('startBtn').classList.remove('hidden');$('startBtn').disabled=!(state.ready&&state.host_preferences_set&&state.guest_preferences_set);$('envLabel').textContent='Environment: '+state.environment;$('answer').classList.toggle('hidden',state.current_type!=='truth');$('pickRow').classList.toggle('hidden',!state.ready||!state.is_my_turn||!!state.current_prompt);$('promptCard').classList.toggle('hidden',!state.current_prompt);if(state.current_prompt){$('kind').textContent=state.current_type.toUpperCase();$('question').textContent=state.current_prompt;$('questionBn').textContent=state.current_prompt_bn||'';$('completeBtn').textContent=state.current_type==='truth'?'ANSWERED':'DARE COMPLETED';}renderScores();if(state.current_prompt&&$('game').classList.contains('hidden'))setScreen('game');}catch(e){status(e.message||'Connection issue.');}}
 function renderScores(){if(!state)return;const s=state.scores||{},h=s.host||{},g=s.guest||{};const players=[{name:state.host_name,data:h},{name:state.guest_name||'Partner',data:g}];$('scoreGrid').innerHTML=players.map(p=>'<div class="score"><div class="tiny">'+escapeHtml(p.name)+'</div><small>TRUTH ANSWERS</small><strong>'+p.data.truth+'</strong><small>DARES COMPLETED / ACCEPTED</small><strong>'+p.data.completed+' / '+p.data.accepted+'</strong><small>SKIPPED</small><strong>'+p.data.skips+'</strong></div>').join('')}
 
 let selectedPlayerStyle='friendly';
@@ -1040,7 +1059,7 @@ async function recordMedia(kind){
 }
 window.addEventListener('pagehide',()=>{mediaStream?.getTracks().forEach(t=>t.stop());chatStream?.getTracks().forEach(t=>t.stop())});
 async function startGame(){
- if(role!=='host'||working)return;
+ if(working)return;
  if(!state?.ready){toast('Waiting for your partner to join.');return}
  if(!state.host_preferences_set||!state.guest_preferences_set){toast('Both players must save their own preferences first.');return}
  working=true;const btn=$('startBtn'),coin=$('gameCoin'),face=$('coinFace');
