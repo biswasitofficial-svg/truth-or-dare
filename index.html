@@ -1085,7 +1085,7 @@ function parseList(id){
 async function prepareBilingualPrompt(text,kind='truth'){
  const response=await fetch(SUPABASE_URL+'/functions/v1/prepare-prompt',{
   method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
-  body:JSON.stringify({text:String(text||'').trim(),kind})
+  body:JSON.stringify({text:String(text||'').trim(),kind,code:roomCode,token})
  });
  const data=await response.json().catch(()=>({}));
  if(!response.ok){
