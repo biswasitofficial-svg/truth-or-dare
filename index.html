@@ -813,6 +813,23 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 #game .game-scroll{scroll-behavior:smooth;scrollbar-width:thin}
 @media(max-height:650px){#game .chat-box{height:43%!important;max-height:43%!important;flex-basis:43%!important;min-height:min(150px,43%)!important}#game .game-state.chat-open .game-scroll{height:57%!important;flex-basis:57%!important}}
 @media(prefers-reduced-motion:reduce){#game .chat-msg.is-new,#game .partner-reaction.reaction-pop{animation:none!important}}
+/* Final game typography and spacing pass */
+#game .game-scroll{padding:12px clamp(12px,4vw,20px) 18px!important}
+#game .game-top{margin-bottom:10px!important}
+#game #turn{display:table;max-width:100%;margin:8px auto 13px!important;padding:7px 13px!important;border:1px solid rgba(255,110,140,.22);border-radius:99px;background:rgba(88,20,42,.22);font-size:10px!important;line-height:1.3!important;letter-spacing:.55px}
+#game #typePanel,#game #typeNotice,#game #pickerPanel,#game #waitingPanel,#game #answerPanel{padding:15px 12px 16px;margin:8px 0 12px;border:1px solid rgba(255,100,135,.2);border-radius:18px;background:linear-gradient(150deg,rgba(48,15,29,.74),rgba(17,9,14,.88));box-shadow:0 8px 24px #0003}
+#game #typePanel h2,#game #pickerPanel h2,#game #waitingPanel h2{font-size:clamp(16px,4.5vw,19px)!important;line-height:1.3!important;margin:7px 0 6px!important;letter-spacing:-.2px}
+#game #typePanel .tiny,#game #pickerPanel>.tiny,#game #waitingPanel .tiny,#game #answerPanel>.tiny{max-width:36em;margin:5px auto 10px;line-height:1.55}
+#game .choice-card{padding:12px!important;margin:9px 0!important;border-radius:15px!important}
+#game .choice-card .question{font-size:clamp(14px,3.8vw,17px)!important;line-height:1.45!important;padding:8px 3px!important}
+#game .choice-card .translation{font-size:12px!important;line-height:1.55!important;padding:0 4px 5px!important}
+#game .choice-card button{min-height:40px!important;margin-top:7px!important;padding:10px 12px!important;font-size:10px!important}
+#game #answerPanel #question{font-size:clamp(20px,5.2vw,26px)!important;line-height:1.4!important;padding:12px 5px 8px!important}
+#game #answerPanel #questionBn{font-size:13px!important;line-height:1.65!important;padding:0 6px 12px!important}
+#game #answerPanel .field{border-radius:13px!important;font-size:14px!important;line-height:1.5!important}
+#game #answerPanel .answer-actions{margin-top:8px!important}
+#game .partner-reaction{line-height:1.35;letter-spacing:.1px}
+@media(max-width:380px){#game .game-scroll{padding-left:10px!important;padding-right:10px!important}#game #typePanel,#game #typeNotice,#game #pickerPanel,#game #waitingPanel,#game #answerPanel{padding:12px 9px!important}}
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -1035,7 +1052,7 @@ function renderNewGame(old){
  if(reactionSig&&reactionSig!==lastReactionSignature){
   lastReactionSignature=reactionSig;
   const node=$('partnerReaction');
-  node.textContent=incomingReaction.emoji==='❤️'?'Your partner sent you love':incomingReaction.emoji==='👍'?'Your partner liked your answer':'Your partner disliked your answer';
+  node.textContent=incomingReaction.emoji==='❤️'?'❤️ Your partner sent you love':incomingReaction.emoji==='👍'?'👍 Your partner liked your answer':'👎 Your partner disliked your answer';
   node.classList.remove('hidden','reaction-pop');void node.offsetWidth;node.classList.add('reaction-pop');
   if(partnerReactionTimer)clearTimeout(partnerReactionTimer);
   partnerReactionTimer=setTimeout(()=>node.classList.add('hidden'),3000);
