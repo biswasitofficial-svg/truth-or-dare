@@ -46,6 +46,22 @@ body.game-live #game .game-state{width:min(100%,620px);min-height:calc(100dvh - 
 #game .evidence-shared audio,#game .evidence-shared video{width:100%;max-height:240px;margin-top:8px;border-radius:10px}
 #game .custom-prompt{margin:15px 0;padding:12px;border:1px dashed #a13c59;border-radius:15px}#game .custom-prompt textarea{min-height:68px}
 #game .game-top{display:flex;justify-content:space-between;align-items:center;gap:8px}#game .game-top button{width:auto;padding:9px 12px;font-size:10px}
+body.game-live #game{padding-bottom:250px!important}
+#game .chat-box{display:none;position:fixed;z-index:1200;left:0;right:0;bottom:calc(var(--keyboard-gap,0px) + env(safe-area-inset-bottom));margin:0 auto;width:min(100%,620px);padding:10px 12px calc(10px + env(safe-area-inset-bottom));border:1px solid #6d253b;border-bottom:0;border-radius:18px 18px 0 0;background:rgba(12,7,10,.97);backdrop-filter:blur(22px);box-shadow:0 -12px 32px #0009;text-align:left}
+#game .chat-box.chat-active{display:block}
+#game .chat-log{max-height:24dvh;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 0 8px;padding:3px 2px}
+#game .chat-compose{display:flex;align-items:center;gap:7px}
+#game .chat-compose .chat-text{flex:1;min-width:0;margin:0;text-align:left;padding:12px;border-radius:22px}
+#game .chat-compose .chat-icon{width:43px;height:43px;flex:0 0 43px;margin:0;padding:0;border-radius:50%;font-size:19px;letter-spacing:0;display:grid;place-items:center}
+#game .chat-compose .chat-send{width:48px;height:43px;flex:0 0 48px;margin:0;padding:0;border-radius:22px;font-size:11px}
+#game .chat-msg img,#game .chat-msg video{display:block;max-width:100%;max-height:190px;border-radius:10px;margin-top:7px}
+#game .chat-msg audio{display:block;width:100%;max-width:230px;margin-top:7px}
+#game .chat-msg .attachment-loading{display:block;color:#f5a9bb;font-size:11px;margin-top:6px}
+#game .chat-box .chat-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px 6px}
+#game .chat-box .chat-head .tag{margin:0}
+#game .chat-box .chat-head span{font-size:10px;color:#bda4ae}
+#game .answer-shared .answer-body{display:block;margin-top:6px;color:#fff;font-size:15px;line-height:1.6}
+@media(max-width:480px){#game .chat-box{border-radius:16px 16px 0 0;padding-left:9px;padding-right:9px}#game .chat-log{max-height:20dvh}#game .chat-compose .chat-icon{width:40px;height:40px;flex-basis:40px}#game .chat-compose .chat-send{width:43px;flex-basis:43px}}
 
 #game .choice-card{border:1px solid #8d3150;border-radius:18px;padding:15px;margin:12px 0;background:linear-gradient(145deg,#351322,#130910);animation:gamePop .35s ease both}
 #game .choice-card .question{font-size:17px;padding:12px 4px}
@@ -117,7 +133,7 @@ $('createBtn').onclick=create;$('joinBtn').onclick=join;$('saveBtn').onclick=sav
 if(!$('lobbyNote')){const note=document.createElement('p');note.id='lobbyNote';note.className='tiny';$('lobby').appendChild(note)}
 (function(){
  const game=$('game');
- game.innerHTML='<div class="panel center game-state"><div class="game-top"><span class="pill">ROUND <span id="round">1</span></span><button id="leaveGame" class="secondary">EXIT</button></div><div class="turn" id="turn"></div><div id="typePanel" class="hidden"><div class="tag">YOUR CHOICE</div><h2>Truth or Dare?</h2><p class="tiny">Choose one. Your partner will pick your challenge.</p><div class="row"><button id="truthBtn">TRUTH</button><button id="dareBtn">DARE</button></div></div><div id="typeNotice" class="hidden"><div class="wait-heart">♥</div><div class="turn" id="typeNoticeText"></div><p class="tiny">Your partner is choosing a challenge for you.</p></div><div id="pickerPanel" class="hidden"><div class="tag">PICK FOR YOUR PARTNER</div><h2 id="pickerHeading">Choose one recommendation</h2><p class="tiny">Three thoughtful options, ready for this round.</p><div id="options"></div><div id="hostCustom" class="custom-prompt hidden"><div class="tag">HOST CUSTOM QUESTION</div><textarea id="customPrompt" class="field" placeholder="Write your own question or dare…"></textarea><textarea id="customPromptBn" class="field" placeholder="বাংলা সাবটাইটেল (optional)"></textarea><button id="sendCustomPrompt">SEND CUSTOM QUESTION</button></div></div><div id="waitingPanel" class="hidden"><div class="wait-heart">♥</div><h2 id="waitingTitle">Waiting for your partner…</h2><p id="waitingText" class="tiny">They are making a choice for your turn.</p></div><div id="answerPanel" class="hidden"><div class="tag" id="kind"></div><div class="question" id="question"></div><div class="translation" id="questionBn"></div><div id="answerInputWrap"><textarea id="answer" class="field" placeholder="Type your answer here…"></textarea><div class="answer-tools"><button id="completeBtn">SUBMIT ANSWER</button><button id="skipBtn" class="secondary">SKIP</button></div><p class="tiny" id="answerHint">Your answer will be visible to both players.</p></div><div id="submittedNote" class="answer-shared hidden"></div><div id="evidenceTools" class="hidden"><div class="tag">DARE PROOF · OPTIONAL</div><p class="tiny">Record a short voice note or video. Both players can see or hear it.</p><div class="answer-tools"><button id="recordAudio" class="secondary">RECORD VOICE</button><button id="recordVideo" class="secondary">RECORD VIDEO</button></div><div id="recordStatus" class="tiny"></div></div><div id="evidenceShared" class="evidence-shared hidden"></div><button id="finishTurn" class="hidden">COMPLETE TURN</button><p class="tiny">Your comfort comes first. You can always skip.</p></div><div id="gameStatus" class="status"></div><div class="chat-box"><div class="tag">PRIVATE CHAT</div><div id="chatLog" class="chat-log"></div><div class="row"><input id="chatInput" class="field" maxlength="2000" placeholder="Message your partner…"><button id="sendChat" style="max-width:95px">SEND</button></div></div></div>';
+ game.innerHTML='<div class="panel center game-state"><div class="game-top"><span class="pill">ROUND <span id="round">1</span></span><button id="leaveGame" class="secondary">EXIT</button></div><div class="turn" id="turn"></div><div id="typePanel" class="hidden"><div class="tag">YOUR CHOICE</div><h2>Truth or Dare?</h2><p class="tiny">Choose one. Your partner will pick your challenge.</p><div class="row"><button id="truthBtn">TRUTH</button><button id="dareBtn">DARE</button></div></div><div id="typeNotice" class="hidden"><div class="wait-heart">♥</div><div class="turn" id="typeNoticeText"></div><p class="tiny">Your partner is choosing a challenge for you.</p></div><div id="pickerPanel" class="hidden"><div class="tag">PICK FOR YOUR PARTNER</div><h2 id="pickerHeading">Choose one recommendation</h2><p class="tiny">Three thoughtful options, ready for this round.</p><div id="options"></div><div id="hostCustom" class="custom-prompt hidden"><div class="tag">HOST CUSTOM QUESTION</div><textarea id="customPrompt" class="field" placeholder="Write your own question or dare…"></textarea><textarea id="customPromptBn" class="field" placeholder="বাংলা সাবটাইটেল (optional)"></textarea><button id="sendCustomPrompt">SEND CUSTOM QUESTION</button></div></div><div id="waitingPanel" class="hidden"><div class="wait-heart">♥</div><h2 id="waitingTitle">Waiting for your partner…</h2><p id="waitingText" class="tiny">They are making a choice for your turn.</p></div><div id="answerPanel" class="hidden"><div class="tag" id="kind"></div><div class="question" id="question"></div><div class="translation" id="questionBn"></div><div id="answerInputWrap"><textarea id="answer" class="field" placeholder="Type your answer here…"></textarea><div class="answer-tools"><button id="completeBtn">SUBMIT ANSWER</button><button id="skipBtn" class="secondary">SKIP</button></div><p class="tiny" id="answerHint">Your answer will be visible to both players.</p></div><div id="submittedNote" class="answer-shared hidden"></div><div id="evidenceTools" class="hidden"><div class="tag">DARE PROOF · OPTIONAL</div><p class="tiny">Record a short voice note or video. Both players can see or hear it.</p><div class="answer-tools"><button id="recordAudio" class="secondary">RECORD VOICE</button><button id="recordVideo" class="secondary">RECORD VIDEO</button></div><div id="recordStatus" class="tiny"></div></div><div id="evidenceShared" class="evidence-shared hidden"></div><button id="finishTurn" class="hidden">COMPLETE TURN</button><p class="tiny">Your comfort comes first. You can always skip.</p></div><div id="gameStatus" class="status"></div><div id="chatBox" class="chat-box"><div class="chat-head"><div class="tag">PRIVATE CHAT</div><span id="chatMode">Only visible to you two</span></div><div id="chatLog" class="chat-log"></div><div class="chat-compose"><button id="chatCamera" class="chat-icon secondary" type="button" aria-label="Attach photo or video" title="Photo or video">📷</button><button id="chatVoice" class="chat-icon secondary" type="button" aria-label="Record voice message" title="Voice message">🎙</button><input id="chatInput" class="field chat-text" maxlength="2000" placeholder="Message your partner…"><button id="sendChat" class="chat-send" type="button">➤</button></div><input id="chatMediaInput" type="file" accept="image/*,video/*" capture="environment" hidden></div></div>';
  const settings=$('settings');
  const composer=document.createElement('div');
  composer.className='composer-box';
@@ -159,13 +175,14 @@ function renderNewGame(old){
   $('answerPanel').classList.remove('hidden');$('kind').textContent=state.current_type.toUpperCase();$('question').textContent=state.current_prompt||'';$('questionBn').textContent=state.current_prompt_bn||'';
   const mine=me===active,submitted=!!state.answer_submitted;
   $('answerInputWrap').classList.toggle('hidden',!mine||submitted);$('submittedNote').classList.toggle('hidden',!submitted);
-  $('submittedNote').textContent=submitted?(state.current_type==='truth'?'ANSWER SHARED: ':'COMPLETION SHARED: ')+(state.current_answer||''):'';
+  $('submittedNote').innerHTML=submitted?'<div class="tag">'+(state.current_type==='truth'?'ANSWER SHARED':'COMPLETION SHARED')+'</div><span class="answer-body">'+escapeHtml(state.current_answer||'')+'</span>':'';
   $('evidenceTools').classList.toggle('hidden',!mine||state.current_type!=='dare'||submitted);$('finishTurn').classList.toggle('hidden',!mine||!submitted);$('skipBtn').classList.toggle('hidden',!mine);
   $('completeBtn').textContent=state.current_type==='truth'?'SUBMIT ANSWER':'SUBMIT COMPLETION';
   $('answerHint').textContent=state.current_type==='truth'?'Your answer will be visible to both players.':'Confirm the Dare here; voice or video proof is optional and shared.';
   if(state.evidence_id&&state.evidence_id!==evidenceCacheId)loadEvidence(state.evidence_id);if(!state.evidence_id){evidenceCacheId='';evidenceCacheData=''}
   if(state.evidence_id&&evidenceCacheId===state.evidence_id&&evidenceCacheData){$('evidenceShared').classList.remove('hidden');$('evidenceShared').innerHTML='<div class="tag">SHARED '+String(state.evidence_kind||'').toUpperCase()+' PROOF</div>'+(state.evidence_kind==='video'?'<video controls playsinline src="'+evidenceCacheData+'"></video>':'<audio controls src="'+evidenceCacheData+'"></audio>')}else $('evidenceShared').classList.add('hidden');
   if(!mine&&!submitted){$('waitingPanel').classList.remove('hidden');$('waitingTitle').textContent='Your partner is answering';$('waitingText').textContent='Their answer will appear here as soon as they submit it.'}
+  $('chatBox').classList.toggle('chat-active',phase==='answering');
  }
 }
 async function choose(type){
@@ -187,8 +204,43 @@ async function finish(outcome){
  finally{working=false;refresh()}
 }
 async function submitAnswer(){if(working)return;const answer=$('answer').value.trim();if(!answer){toast('Please type your answer first.');return}working=true;try{await rpc('tod_submit_answer',{p_code:roomCode,p_token:token,p_answer:answer});await refresh();toast('Your answer is now shared with both players.','success')}catch(e){toast(e.message||'Could not submit answer.')}finally{working=false;refresh()}}
-async function sendChat(){const input=$('chatInput'),body=input.value.trim();if(!body)return;try{await rpc('tod_send_message',{p_code:roomCode,p_token:token,p_body:body});input.value='';await refresh()}catch(e){toast(e.message||'Message could not be sent.')}}
-function renderChat(){const log=$('chatLog');if(!log||!state)return;log.innerHTML=(state.messages||[]).map(m=>'<div class="chat-msg '+(m.sender_role===role?'mine':'')+'"><b>'+escapeHtml(m.sender_role===role?'You':m.sender_role==='host'?state.host_name:state.guest_name)+'</b><br>'+escapeHtml(m.body)+'</div>').join('');log.scrollTop=log.scrollHeight}
+let chatAttachmentCache={},chatAttachmentPending={},lastChatSignature='';
+async function sendChatAttachment(data,mime,kind,body=''){
+ try{await rpc('tod_send_message',{p_code:roomCode,p_token:token,p_body:body,p_attachment_data:data,p_attachment_mime:mime,p_attachment_kind:kind});await refresh();toast('Attachment sent.','success')}
+ catch(e){toast(e.message||'Attachment could not be sent.')}
+}
+async function sendChat(){const input=$('chatInput'),body=input.value.trim();if(!body)return;try{await rpc('tod_send_message',{p_code:roomCode,p_token:token,p_body:body,p_attachment_data:null,p_attachment_mime:null,p_attachment_kind:null});input.value='';await refresh()}catch(e){toast(e.message||'Message could not be sent.')}}
+async function loadChatAttachment(id){if(!id||chatAttachmentCache[id]||chatAttachmentPending[id])return;chatAttachmentPending[id]=true;try{const r=await rpc('tod_get_chat_attachment',{p_code:roomCode,p_token:token,p_message_id:Number(id)});if(r?.attachment_data)chatAttachmentCache[id]=r;lastChatSignature='';renderChat()}catch(e){toast(e.message||'Could not load chat attachment.')}finally{delete chatAttachmentPending[id]}}
+function renderChat(){
+ const log=$('chatLog');if(!log||!state)return;
+ const items=state.messages||[],sig=JSON.stringify(items.map(m=>[m.id,m.body,m.attachment_id,m.attachment_kind,m.sender_role]));
+ if(sig===lastChatSignature)return;lastChatSignature=sig;
+ log.innerHTML=items.map(m=>{
+  const who=m.sender_role===role?'You':m.sender_role==='host'?state.host_name:state.guest_name;
+  const media=chatAttachmentCache[m.id];
+  let attach='';
+  if(m.attachment_id&&media){const src=media.attachment_data;attach=media.attachment_kind==='image'?'<img alt="Shared photo" src="'+src+'">':media.attachment_kind==='video'?'<video controls playsinline preload="metadata" src="'+src+'"></video>':'<audio controls preload="metadata" src="'+src+'"></audio>'}
+  else if(m.attachment_id){attach='<span class="attachment-loading">Loading attachment…</span>';loadChatAttachment(m.id)}
+  return '<div class="chat-msg '+(m.sender_role===role?'mine':'')+'"><b>'+escapeHtml(who)+'</b>'+(m.body?'<br>'+escapeHtml(m.body):'')+attach+'</div>';
+ }).join('');
+ log.scrollTop=log.scrollHeight;
+}
+async function attachChatFile(file){
+ if(!file)return;if(file.size>2500000){toast('Choose a file under 2.5 MB.');return}
+ const kind=file.type.startsWith('video/')?'video':file.type.startsWith('image/')?'image':null;
+ if(!kind){toast('Choose a photo or video.');return}
+ const reader=new FileReader();reader.onload=()=>sendChatAttachment(reader.result,file.type,kind);reader.onerror=()=>toast('Could not read that file.');reader.readAsDataURL(file);
+}
+let chatRecorder=null,chatStream=null,chatChunks=[];
+async function toggleChatVoice(){
+ if(chatRecorder?.state==='recording'){chatRecorder.stop();$('chatVoice').textContent='🎙';return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Voice recording is not supported in this browser.');return}
+ try{chatStream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'audio/mp4';chatRecorder=new MediaRecorder(chatStream,{mimeType:mime});chatChunks=[];
+ chatRecorder.ondataavailable=e=>{if(e.data?.size)chatChunks.push(e.data)};
+ chatRecorder.onstop=()=>{const blob=new Blob(chatChunks,{type:mime});chatStream?.getTracks().forEach(t=>t.stop());chatStream=null;$('chatVoice').textContent='🎙';if(blob.size>2500000){toast('Voice message is too large. Keep it short.');return}const reader=new FileReader();reader.onload=()=>sendChatAttachment(reader.result,mime,'audio');reader.readAsDataURL(blob)};
+ chatRecorder.start();$('chatVoice').textContent='■';
+ }catch(e){chatStream?.getTracks().forEach(t=>t.stop());chatStream=null;toast('Allow microphone access to record a voice message.')}
+}
 let mediaRecorder=null,mediaStream=null,mediaChunks=[];
 async function recordMedia(kind){
  if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();return}
@@ -223,11 +275,13 @@ function addHostPrompt(type){
  $('hostComposer').value='';$('promptPreview').textContent='Added to '+type+' list. Press SAVE PRIVATE CHALLENGES to apply.';
 }
 $('truthBtn').onclick=()=>choose('truth');$('dareBtn').onclick=()=>choose('dare');
-$('completeBtn').onclick=()=>finish(state?.current_type==='truth'?'truth_answered':'dare_completed');
+$('completeBtn').onclick=submitAnswer;
 $('skipBtn').onclick=()=>finish('skipped');$('startBtn').onclick=startGame;
 $('finishTurn').onclick=()=>finish(state?.current_type==='truth'?'truth_answered':'dare_completed');
 $('sendCustomPrompt').onclick=async()=>{const en=$('customPrompt').value.trim(),bn=$('customPromptBn').value.trim();if(role!=='host'||!en)return;try{await rpc('tod_select_prompt',{p_code:roomCode,p_token:token,p_index:-1,p_custom_en:en,p_custom_bn:bn});await refresh()}catch(e){toast(e.message||'Could not send custom question.')}};
 $('sendChat').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}});
+$('chatCamera').onclick=()=>$('chatMediaInput').click();$('chatMediaInput').onchange=e=>{attachChatFile(e.target.files?.[0]);e.target.value=''};$('chatVoice').onclick=toggleChatVoice;
+if(window.visualViewport){const adjustChatViewport=()=>{const gap=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);document.documentElement.style.setProperty('--keyboard-gap',gap+'px')};window.visualViewport.addEventListener('resize',adjustChatViewport);window.visualViewport.addEventListener('scroll',adjustChatViewport);adjustChatViewport()}
 $('recordAudio').onclick=()=>recordMedia('audio');$('recordVideo').onclick=()=>recordMedia('video');
 $('leaveGame').onclick=()=>{if(confirm('Exit this room?')){if(poller)clearInterval(poller);location.href=location.pathname}};
 $('saveBtn').onclick=save;
