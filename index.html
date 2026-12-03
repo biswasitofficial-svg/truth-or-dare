@@ -850,16 +850,21 @@ const guestAdultPrompts={
   {en:'Create a 15-second scene that would make a movie date blush.',bn:'১৫ সেকেন্ডের এমন একটি দৃশ্য বানাও, যা সিনেমার ডেটে কাউকে লজ্জা দেবে।'}
  ]
 };
+let guestMixCacheKey='',guestMixCache=[];
 function guestOptionsForHost(type,normalOptions){
+ const key=String(state?.round_no)+'|'+type+'|'+JSON.stringify(normalOptions||[]);
+ if(key===guestMixCacheKey)return guestMixCache;
  const normals=(normalOptions||[]).slice(0,2);
  const bank=guestAdultPrompts[type]||guestAdultPrompts.truth;
  const pick=bank[Math.floor(Math.random()*bank.length)];
  const fallback={en:'What is something people often misunderstand about you?',bn:'মানুষ তোমাকে নিয়ে প্রায়ই কোন বিষয়টি ভুল বোঝে?'};
- return [
+ guestMixCacheKey=key;
+ guestMixCache=[
   {...(normals[0]||fallback),guestCustom:true},
   {...pick,guestCustom:true},
   {...(normals[1]||fallback),guestCustom:true}
  ];
+ return guestMixCache;
 }
 function promptSticker(prompt,type){
  const p=String(prompt||'').toLowerCase();
