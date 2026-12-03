@@ -1,34 +1,29 @@
-# Truth or Dare ❤️
+# Two Hearts — Truth or Dare ❤️
 
-A private, two-player Truth or Dare web app for couples. Built as a static web app with Supabase RPC-backed rooms.
+A minimal, private, bilingual two-player Truth or Dare experience for couples.
 
-## Current features
-- Create a six-character private room and invite a partner by link or code.
-- Two players can join from separate phones.
-- Players take turns choosing Truth or Dare.
-- Host-only challenge editor for private Truth and Dare lists.
-- Only the selected prompt is returned to the guest; challenge tables are not directly readable through the public API.
-- Room access uses random browser-generated tokens; only SHA-256 token hashes are stored in the database.
-- The app polls room state every 1.6 seconds so both phones stay in sync.
+## Experience
+- Create a private room and invite a partner by link or six-character code.
+- English challenge text with a natural Bangla subtitle.
+- Host-only bilingual Truth and Dare lists. The guest receives only the selected prompt, never the private list or its source.
+- Indoor, outdoor, and public-place environments with matching curated fallback recommendations.
+- Live turn sync, Truth answer count, accepted/completed Dare counts, and skips.
+- Consent-first flow: every active challenge can be skipped.
+- Final reveal compares completed dares and suggests a small gift from the other player.
 
 ## Backend
 Supabase project: `howlgoylhbuorzlojpaj`
 
-Database migration: `create_secure_truth_or_dare_rooms`
+Tables: `public.tod_rooms`, `public.tod_challenges`
 
-Tables:
-- `public.tod_rooms`
-- `public.tod_challenges`
+Room access uses random browser-generated tokens; only SHA-256 hashes are stored. Direct table access remains revoked for browser roles. Token-checking SECURITY DEFINER RPC functions expose only the current selected prompt to both players. The host-only `tod_get_challenges` function protects the full private list.
 
-Both tables have Row Level Security enabled and direct table access revoked for browser roles. The app uses token-checking SECURITY DEFINER RPC functions for room actions. These functions are intentionally executable by the unauthenticated `anon` role because players do not need accounts; every call validates a high-entropy room token. Supabase security lint may flag public execution of SECURITY DEFINER functions; do not remove the token checks or grant direct table access.
+## Recommendations
+The current recommendations are curated bilingual fallback prompts selected for the chosen environment. A live generative AI provider is not configured yet; do not describe this version as AI-generated.
 
 ## Deploy
-This is a static site. Import this repository into Vercel and deploy with:
-- Framework preset: Other
-- Build command: leave empty
-- Output directory: `.`
-
-The app is configured with the Supabase project URL and publishable key. A publishable key is designed for frontend use; never put a Supabase service-role/secret key in this repository.
+Static site, Vercel Framework Preset: Other. Build command empty; output directory `.`.
+The Supabase publishable key is intended for frontend use. Never add a service-role or secret key to browser code.
 
 ## Test
-Open the deployed site on one phone, create a room, then open the invite link on another phone and join. Confirm turns alternate and that the guest cannot access the host's full challenge list.
+Create a room on one device and join from a second device. Verify turn changes, English/Bangla prompt sync, and that the guest cannot read host challenge lists.
