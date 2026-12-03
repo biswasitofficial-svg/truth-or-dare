@@ -197,6 +197,40 @@ button{background:linear-gradient(105deg,#ff6548 0%,#f0443d 48%,#c92b43 100%);bo
 .footer{color:#817780;letter-spacing:2px;font-size:9px}
 @media(max-width:480px){.hero{padding-top:18px}.panel{border-radius:22px}}
 @media(prefers-reduced-motion:reduce){.panel{animation:none!important}}
+
+/* In-game screen polish — concise, tactile and game-first */
+#game .game-scroll{padding:10px 14px 22px}
+#game .player-head{background:linear-gradient(115deg,rgba(42,18,25,.98),rgba(18,14,19,.98));border:1px solid rgba(255,111,91,.25);box-shadow:0 9px 28px #0007,inset 0 1px #ffffff12;border-radius:19px;padding:9px 36px 9px 7px}
+#game .player-chip{transition:background .2s,border-color .2s,transform .2s}
+#game .player-chip.is-active{background:linear-gradient(120deg,#ff624022,#ff38200c);border-color:#ff805c;box-shadow:inset 0 0 0 1px #ff69451a}
+#game .player-chip.is-active .player-avatar{background:linear-gradient(145deg,#ff7950,#b82b32);box-shadow:0 0 18px #ff553c55}
+#game .round-pill{background:#21151a;border-color:#654039;color:#ffc0a6}
+#game #turn{display:inline-flex;align-items:center;justify-content:center;min-height:29px;margin:9px auto 12px;padding:6px 13px;border:1px solid #754034;border-radius:99px;background:linear-gradient(100deg,#ff69451c,#ff9b3e0d);color:#ffad8f;font-size:10px;font-weight:900;letter-spacing:.7px}
+#game #typePanel,#game #typeNotice,#game #pickerPanel,#game #waitingPanel,#game #answerPanel{width:min(100%,560px);margin:12px auto 0;padding:clamp(16px,4vw,24px);border:1px solid rgba(255,119,87,.22);border-radius:25px;background:radial-gradient(ellipse at 50% 0%,#ff67431b,transparent 66%),linear-gradient(145deg,#21171c,#111015 78%);box-shadow:0 16px 42px #0008,inset 0 1px #ffffff10;animation:gamePanelIn .32s cubic-bezier(.2,.8,.2,1) both}
+#game #typePanel h2,#game #pickerHeading,#game #waitingTitle{font-size:clamp(21px,6vw,28px);letter-spacing:-.7px;margin:7px 0 5px;color:#fff}
+#game #typePanel>.tiny,#game #pickerPanel>.tiny,#game #waitingPanel>.tiny{font-size:11px;color:#aaa2a7}
+#game #typePanel .row{gap:10px;margin-top:18px}
+#game #typePanel .row button{min-height:90px;margin:0;border-radius:20px;font-size:15px;letter-spacing:1px;box-shadow:0 10px 25px #0005,inset 0 1px #ffffff38}
+#game #typePanel .row button:first-child{background:linear-gradient(145deg,#ff8d55,#d83d42)}
+#game #typePanel .row button:last-child{background:linear-gradient(145deg,#e94443,#8e1835)}
+#game #answerPanel{padding:clamp(17px,4vw,26px);border-color:#7d493a;background:radial-gradient(ellipse at 50% 0%,#ff70421c,transparent 70%),linear-gradient(150deg,#24181b,#111015)}
+#game #kind{display:inline-block;padding:7px 12px;border-radius:99px;background:#ff74451c;border:1px solid #a95a42;color:#ffad8b;font-size:9px;letter-spacing:1.5px}
+#game #question{font-size:clamp(21px,6vw,29px);line-height:1.3;letter-spacing:-.65px;padding:20px 3px 9px;font-weight:850;color:#fff}
+#game #questionBn{font-size:14px;color:#e9b5a4;line-height:1.7;padding-bottom:15px}
+#game #answer{background:#100e12;border:1px solid #634039;border-radius:16px;text-align:left;font-size:14px;min-height:88px}
+#game .answer-actions{margin-top:10px}
+#game #completeBtn{background:linear-gradient(105deg,#ff754d,#e13c3c 55%,#a9213d);border-radius:15px;box-shadow:0 8px 22px #ed493b35;min-height:46px}
+#game #evidenceTools{padding:12px;margin-top:12px;border:1px solid #5d4038;border-radius:17px;background:#100e12}
+#game #evidenceTools .answer-tools{gap:7px}
+#game #evidenceTools .answer-tools button{font-size:9px;min-height:42px;border-radius:12px}
+#game #submittedNote{border-color:#86513f;background:linear-gradient(145deg,#2b1c1d,#171216);border-radius:18px}
+#game #options{display:grid;gap:9px;margin-top:14px}
+#game #options button{margin:0;min-height:58px;text-align:left;padding:13px 15px;border:1px solid #654039;border-radius:16px;background:linear-gradient(120deg,#2b1b1c,#171319);box-shadow:inset 0 1px #ffffff12;font-size:12px;letter-spacing:.1px}
+#game #options button:active{transform:scale(.985);border-color:#ff8b62}
+#game .custom-prompt{border-color:#74503e;background:#151014;border-radius:17px}
+#game .wait-heart{color:#ff7955;text-shadow:0 0 25px #ff5b3c77}
+@keyframes gamePanelIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:380px){#game #typePanel .row button{min-height:76px;font-size:13px}#game #question{font-size:21px}#game .game-scroll{padding-left:10px;padding-right:10px}}
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -373,13 +407,24 @@ async function attachChatFile(file){
  const reader=new FileReader();reader.onload=()=>sendChatAttachment(reader.result,file.type,kind);reader.onerror=()=>toast('Could not read that file.');reader.readAsDataURL(file);
 }
 let chatRecorder=null,chatStream=null,chatChunks=[];
+function createCompatibleRecorder(stream,kind){
+ const candidates=kind==='video'?['video/webm;codecs=vp8','video/webm','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+ for(const mime of candidates){try{if(MediaRecorder.isTypeSupported&&!MediaRecorder.isTypeSupported(mime))continue;return new MediaRecorder(stream,{mimeType:mime})}catch(e){}}
+ return new MediaRecorder(stream);
+}
+function recorderUploadMime(recorder,kind){
+ const actual=(recorder?.mimeType||'').toLowerCase().split(';')[0].trim();
+ const allowed=kind==='video'?['video/webm','video/mp4']:['audio/webm','audio/mp4','audio/ogg'];
+ if(allowed.includes(actual))return actual;
+ return kind==='video'?'video/webm':'audio/webm';
+}
 function setChatVoiceIcon(recording){$('chatVoice').innerHTML=recording?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg>'}
 async function toggleChatVoice(){
  if(chatRecorder?.state==='recording'){chatRecorder.stop();setChatVoiceIcon(false);return}
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Voice recording is not supported in this browser.');return}
- try{chatStream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'audio/mp4';chatRecorder=new MediaRecorder(chatStream,{mimeType:mime});chatChunks=[];
+ try{chatStream=await navigator.mediaDevices.getUserMedia({audio:true});chatRecorder=createCompatibleRecorder(chatStream,'audio');chatChunks=[];
  chatRecorder.ondataavailable=e=>{if(e.data?.size)chatChunks.push(e.data)};
- chatRecorder.onstop=()=>{const blob=new Blob(chatChunks,{type:mime});chatStream?.getTracks().forEach(t=>t.stop());chatStream=null;setChatVoiceIcon(false);if(blob.size>2500000){toast('Voice message is too large. Keep it short.');return}const reader=new FileReader();reader.onload=()=>sendChatAttachment(reader.result,mime,'audio');reader.readAsDataURL(blob)};
+ chatRecorder.onstop=()=>{const mime=recorderUploadMime(chatRecorder,'audio');const blob=new Blob(chatChunks,{type:mime});chatStream?.getTracks().forEach(t=>t.stop());chatStream=null;setChatVoiceIcon(false);if(blob.size>2500000){toast('Voice message is too large. Keep it short.');return}const reader=new FileReader();reader.onload=()=>sendChatAttachment(reader.result,mime,'audio');reader.readAsDataURL(blob)};
  chatRecorder.start();setChatVoiceIcon(true);
  }catch(e){chatStream?.getTracks().forEach(t=>t.stop());chatStream=null;toast('Allow microphone access to record a voice message.')}
 }
@@ -396,13 +441,13 @@ async function recordMedia(kind){
   const mime=candidates.find(x=>MediaRecorder.isTypeSupported?.(x))||'';
   const options={};if(mime)options.mimeType=mime;
   if(kind==='video')options.videoBitsPerSecond=420000;else options.audioBitsPerSecond=64000;
-  mediaRecorder=new MediaRecorder(mediaStream,options);mediaChunks=[];
+  try{mediaRecorder=new MediaRecorder(mediaStream,options)}catch(firstError){mediaRecorder=createCompatibleRecorder(mediaStream,kind)}mediaChunks=[];
   if(kind==='video'){
    let preview=$('cameraPreview');
    if(!preview){preview=document.createElement('video');preview.id='cameraPreview';preview.className='camera-preview';preview.autoplay=true;preview.muted=true;preview.playsInline=true;$('recordStatus').before(preview)}
    preview.srcObject=mediaStream;preview.classList.remove('hidden');await preview.play().catch(()=>{});
   }
-  const activeMime=mediaRecorder.mimeType||mime||(kind==='video'?'video/webm':'audio/webm');
+  const activeMime=recorderUploadMime(mediaRecorder,kind);
   mediaRecorder.ondataavailable=e=>{if(e.data?.size)mediaChunks.push(e.data)};
   mediaRecorder.onerror=()=>{mediaStream?.getTracks().forEach(t=>t.stop());mediaStream=null;$('recordStatus').textContent='Recording failed. Check browser permissions and try again.';};
   mediaRecorder.onstop=()=>{
