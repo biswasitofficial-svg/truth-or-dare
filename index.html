@@ -786,6 +786,11 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 #game .chat-box.chat-minimized .chat-compose{display:flex!important;visibility:visible!important;pointer-events:auto!important}
 #game .chat-box .chat-compose .chat-text{position:relative!important;z-index:3!important;pointer-events:auto!important;touch-action:manipulation!important;-webkit-appearance:none!important}
 #game .chat-box .chat-compose{position:relative!important;z-index:2!important}
+
+/* Keyboard-aware private chat: keep composer visible while typing */
+#game .chat-box.keyboard-hidden{display:none!important}
+#game .chat-box.chat-minimized .chat-compose{display:flex!important;visibility:visible!important;pointer-events:auto!important}
+#game .chat-box .chat-compose .chat-text{pointer-events:auto!important;touch-action:manipulation!important}
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -1268,12 +1273,30 @@ $('sendCustomPrompt').onclick=async()=>{
 };
 $('sendChat').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}});
 let chatIdleTimer=null;
-function expandPrivateChat(){const box=$('chatBox'),gameState=$('game')?.querySelector('.game-state');if(!box)return;box.classList.remove('chat-minimized');gameState?.classList.remove('chat-collapsed');if(chatIdleTimer)clearTimeout(chatIdleTimer);chatIdleTimer=setTimeout(()=>{if(!box.contains(document.activeElement)){box.classList.add('chat-minimized');gameState?.classList.add('chat-collapsed')}},3800)}
+function schedulePrivateChatMinimize(){
+ const box=$('chatBox'),gameState=$('game')?.querySelector('.game-state');
+ if(!box)return;
+ if(chatIdleTimer)clearTimeout(chatIdleTimer);
+ chatIdleTimer=setTimeout(()=>{
+  // End an abandoned chat session cleanly, including dismissing the mobile keyboard.
+  if(document.activeElement===$('chatInput'))$('chatInput').blur();
+  box.classList.add('chat-minimized');
+  gameState?.classList.add('chat-collapsed');
+ },3800);
+}
+function expandPrivateChat(){
+ const box=$('chatBox'),gameState=$('game')?.querySelector('.game-state');
+ if(!box)return;
+ box.classList.remove('chat-minimized');
+ gameState?.classList.remove('chat-collapsed');
+ schedulePrivateChatMinimize();
+}
 function notePrivateChatActivity(){expandPrivateChat()}
 $('chatBox').querySelector('.chat-head').addEventListener('click',()=>{if($('chatBox').classList.contains('chat-minimized'))expandPrivateChat()});
 ['pointerdown','touchstart','keydown','input'].forEach(evt=>$('chatBox').addEventListener(evt,e=>{if(e.target.closest('.chat-head'))return;notePrivateChatActivity()},{passive:true}));
-$('chatInput').addEventListener('focus',notePrivateChatActivity);$('chatInput').addEventListener('blur',()=>setTimeout(expandPrivateChat,250));
-// Keep the composer directly tappable after the chat has collapsed; focus in the user gesture so Android opens its keyboard.
+$('chatInput').addEventListener('focus',notePrivateChatActivity);
+$('chatInput').addEventListener('blur',schedulePrivateChatMinimize);
+// Tapping the docked composer expands it and focuses the field inside the same user gesture.
 $('chatInput').addEventListener('pointerdown',()=>{if($('chatBox').classList.contains('chat-minimized')){expandPrivateChat();$('chatInput').focus({preventScroll:true})}});
 $('chatInput').addEventListener('click',()=>{if($('chatBox').classList.contains('chat-minimized')){expandPrivateChat();$('chatInput').focus({preventScroll:true})}});
 $('sendChat').addEventListener('click',notePrivateChatActivity);
@@ -1282,7 +1305,7 @@ $('chatVoice').addEventListener('click',notePrivateChatActivity);
 
 $('chatCamera').onclick=()=>$('chatMediaInput').click();$('chatMediaInput').onchange=e=>{attachChatFile(e.target.files?.[0]);e.target.value=''};$('chatVoice').onclick=toggleChatVoice;
 $('answer').addEventListener('focus',()=>{$('chatBox').classList.add('keyboard-hidden')});$('answer').addEventListener('blur',()=>setTimeout(()=>$('chatBox').classList.remove('keyboard-hidden'),200));
-if(window.visualViewport){const adjustChatViewport=()=>{const gap=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);document.documentElement.style.setProperty('--keyboard-gap',gap+'px');if(gap>100)$('chatBox').classList.add('keyboard-hidden');else $('chatBox').classList.remove('keyboard-hidden')};window.visualViewport.addEventListener('resize',adjustChatViewport);window.visualViewport.addEventListener('scroll',adjustChatViewport);adjustChatViewport()}
+if(window.visualViewport){const adjustChatViewport=()=>{const gap=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);document.documentElement.style.setProperty('--keyboard-gap',gap+'px');/* Never hide private chat because its own input opened the keyboard. */if(document.activeElement===$('answer'))$('chatBox').classList.add('keyboard-hidden');else $('chatBox').classList.remove('keyboard-hidden')};window.visualViewport.addEventListener('resize',adjustChatViewport);window.visualViewport.addEventListener('scroll',adjustChatViewport);adjustChatViewport()}
 $('recordAudio').onclick=()=>recordMedia('audio');$('recordVideo').onclick=()=>recordMedia('video');
 $('saveBtn').onclick=save;
 $('polishPrompt').onclick=async()=>{
