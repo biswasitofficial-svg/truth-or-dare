@@ -905,7 +905,7 @@ if(!$('lobbyNote')){const note=document.createElement('p');note.id='lobbyNote';n
  const settings=$('settings');
  const composer=document.createElement('div');
  composer.className='composer-box';
- composer.innerHTML='<div class="section-title">QUICK QUESTION COMPOSER</div><textarea id="hostComposer" class="field" placeholder="Write in English or Bangla…"></textarea><div class="row"><button id="polishPrompt" class="secondary">PREVIEW BOTH LANGUAGES</button><button id="addPromptTruth" class="secondary">ADD TRUTH</button><button id="addPromptDare">ADD DARE</button></div><div id="promptPreview" class="tiny"></div><p class="tiny">Use English | বাংলা when you want separate English and Bangla text.</p>';
+ composer.innerHTML='<div class="section-title">QUICK QUESTION COMPOSER</div><textarea id="hostComposer" class="field" placeholder="Write in English or Bangla…"></textarea><div class="row"><button id="polishPrompt" class="secondary">PREVIEW QUESTION</button><button id="addPromptTruth" class="secondary">ADD TRUTH</button><button id="addPromptDare">ADD DARE</button></div><div id="promptPreview" class="tiny"></div><p class="tiny">Use English | বাংলা when you want separate English and Bangla text.</p>';
  settings.insertBefore(composer,$('truths'));
 })();
 let lastRoundSignature='',lastRevealSignature='';
@@ -1152,7 +1152,7 @@ async function addHostPrompt(type){
   $('hostComposer').value='';
   $('promptPreview').textContent='Added in both languages. Press SAVE PRIVATE CHALLENGES to apply.';
   toast('Question added.','success','READY');
- }catch(e){$('promptPreview').textContent=e.message;toast(e.message,'error','AI PREPARATION FAILED')}
+ }catch(e){$('promptPreview').textContent=e.message;toast(e.message,'error','QUESTION NOT ADDED')}
  finally{buttons.forEach(b=>b.disabled=false)}
 }
 $('truthBtn').onclick=()=>choose('truth');$('dareBtn').onclick=()=>choose('dare');
@@ -1178,10 +1178,10 @@ $('leaveGame').onclick=()=>{if(confirm('Exit this room?')){if(poller)clearInterv
 $('saveBtn').onclick=save;
 $('polishPrompt').onclick=async()=>{
  const source=$('hostComposer').value.trim();if(!source){$('promptPreview').textContent='Write something first.';return}
- const btn=$('polishPrompt');btn.disabled=true;btn.textContent='PREPARING…';
+ const btn=$('polishPrompt');btn.disabled=true;btn.textContent='PREVIEWING…';
  try{const p=await prepareBilingualPrompt(source,'truth');$('promptPreview').textContent='EN · '+p.en+'  |  বাংলা · '+p.bn}
- catch(e){$('promptPreview').textContent=e.message;toast(e.message,'error','AI PREVIEW FAILED')}
- finally{btn.disabled=false;btn.textContent='PREVIEW BOTH LANGUAGES'}
+ catch(e){$('promptPreview').textContent=e.message;toast(e.message,'error','PREVIEW FAILED')}
+ finally{btn.disabled=false;btn.textContent='PREVIEW QUESTION'}
 };
 $('addPromptTruth').onclick=()=>addHostPrompt('truth');$('addPromptDare').onclick=()=>addHostPrompt('dare');
 
