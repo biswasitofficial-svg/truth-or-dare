@@ -91,6 +91,31 @@ body.game-live #game .game-state{width:100%;height:100%;min-height:0;margin:0;pa
 #game .chat-msg{background:#142c36;border:1px solid #28505d;border-radius:14px 14px 14px 4px;color:#e4f4f7;max-width:86%;font-size:11px}#game .chat-msg.mine{background:#174454;border-color:#28758a;border-radius:14px 14px 4px 14px}#game .chat-msg b{color:#8ed9e8;font-size:10px}
 #game .chat-compose{flex:0 0 auto;gap:6px;padding-top:7px;border-top:1px solid #1e3943}#game .chat-compose .chat-icon{width:35px;height:35px;flex:0 0 35px;border:1px solid #315663;background:#142c36;color:#a9e4ee;box-shadow:none}#game .chat-compose .chat-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#game .chat-compose .chat-text{background:#102630;border:1px solid #2c5260;color:#fff;font-size:12px;padding:10px 12px}#game .chat-compose .chat-send{width:37px;height:35px;flex:0 0 37px;border-radius:11px;background:#176078;box-shadow:none;font-size:16px}#game .chat-msg img,#game .chat-msg video{max-height:120px}
 @media(max-height:650px){#game .game-state.chat-open .game-scroll{height:47dvh;flex-basis:47dvh}#game .chat-box{height:53dvh;flex-basis:53dvh}#game .player-head{padding-top:4px;padding-bottom:4px}#game .game-scroll .question{padding-top:6px}}@media(max-width:360px){#game .player-avatar{width:26px;height:26px;flex-basis:26px;font-size:16px}#game .player-chip{gap:3px;padding:3px}#game .player-meta b{max-width:55px}#game .round-pill{font-size:7px;padding:5px}}
+
+/* Balanced 60/40 split, same romantic palette, stable header */
+#game .game-state.chat-open .game-scroll{height:60dvh;flex:0 0 60dvh;min-height:0}
+#game .chat-box{height:40dvh;max-height:40dvh;min-height:0;flex:0 0 40dvh;background:linear-gradient(155deg,rgba(37,13,23,.99),rgba(17,8,13,.99));border-top:1px solid rgba(255,75,111,.32);box-shadow:0 -8px 24px #0008;border-radius:16px 16px 0 0;color:#fff}
+#game .chat-head{border-bottom:1px solid rgba(255,91,122,.18)}#game .chat-head .tag{color:#ff718c!important;text-shadow:none!important}#game .chat-head span{color:#c5aab4!important}
+#game .chat-msg{background:linear-gradient(135deg,#2a1420,#1c0d15);border:1px solid #5a293d;color:#fff}#game .chat-msg.mine{background:linear-gradient(135deg,#4a1729,#32101d);border-color:#81344f}#game .chat-msg b{color:#ff9db2}
+#game .chat-compose{border-top:1px solid rgba(255,91,122,.16)}#game .chat-compose .chat-icon{background:linear-gradient(135deg,#351522,#1d0d15);border-color:#713047;color:#ffd4df}#game .chat-compose .chat-text{background:#100910;border-color:#693047;color:#fff}#game .chat-compose .chat-send{background:linear-gradient(115deg,#ff183e,#a90028 65%,#5f0018)}
+#game .player-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;justify-content:stretch;gap:4px;padding:7px 34px 7px 6px;min-width:0}
+#game .player-chip{width:100%;min-width:0;display:flex;align-items:center;gap:5px;padding:4px 3px;overflow:hidden}
+#game #guestPlayer{justify-content:flex-end}#game #guestPlayer .player-meta{text-align:right;align-items:flex-end}
+#game .player-meta{min-width:0;flex:1 1 auto}#game .player-meta b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(8px,2.5vw,10px)}
+#game .player-avatar{flex:0 0 28px;width:28px;height:28px;font-size:17px}
+#game .round-pill{justify-self:center;white-space:nowrap;padding:5px 6px;font-size:7px;letter-spacing:.5px}
+#game .exit-mini{right:5px;width:23px;height:23px;min-width:23px}
+#game .answer-shared{border-color:#8b3853;background:linear-gradient(145deg,#301321,#160a11)}
+#game .answer-shared.reveal-in{animation:answerReveal .62s cubic-bezier(.2,.8,.2,1) both;transform-origin:center top}
+@keyframes answerReveal{0%{opacity:0;transform:translateY(14px) scale(.96);filter:blur(5px)}65%{opacity:1;filter:blur(0);transform:translateY(-2px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}
+#game .answer-shared .answer-body{font-size:clamp(15px,4vw,19px);line-height:1.55;color:#fff}
+#game .reveal-continue{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:14px 0 0;padding:12px 14px;border:1px solid #a53a59;border-radius:12px;background:linear-gradient(110deg,#e51d45,#78001f);font-size:10px;letter-spacing:1.1px;box-shadow:0 6px 18px #d0003233}
+#game .reveal-wait{margin:12px 0 0;text-align:center;color:#d8a9b8;font-size:10px;letter-spacing:.3px}
+#game .choice-card{animation:none!important;transition:border-color .2s ease,background .2s ease}
+#game .choice-card:active{background:linear-gradient(145deg,#42182a,#1b0d14)}
+@media(max-width:360px){#game .player-head{gap:2px;padding-right:31px}#game .player-avatar{flex-basis:25px;width:25px;height:25px;font-size:15px}#game .player-chip{gap:3px}#game .player-meta b{font-size:8px}#game .round-pill{font-size:6px;padding:4px}}
+@media(max-height:650px){#game .game-state.chat-open .game-scroll{height:60dvh;flex-basis:60dvh}#game .chat-box{height:40dvh;flex-basis:40dvh}}
+@media(prefers-reduced-motion:reduce){#game .answer-shared.reveal-in{animation:none!important}}
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -157,7 +182,7 @@ if(!$('lobbyNote')){const note=document.createElement('p');note.id='lobbyNote';n
  composer.innerHTML='<div class="section-title">QUICK QUESTION COMPOSER</div><textarea id="hostComposer" class="field" placeholder="Write a new question or dare…"></textarea><div class="row"><button id="polishPrompt" class="secondary">POLISH TEXT</button><button id="addPromptTruth" class="secondary">ADD TRUTH</button><button id="addPromptDare">ADD DARE</button></div><div id="promptPreview" class="tiny"></div><p class="tiny">Text polishing is a simple on-device cleanup, not AI rewriting.</p>';
  settings.insertBefore(composer,$('truths'));
 })();
-let lastRoundSignature='';
+let lastRoundSignature='',lastRevealSignature='';
 async function refresh(){
  if(!roomCode||working)return;
  try{const old=state;state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});
@@ -178,7 +203,7 @@ function renderNewGame(old){
  const me=state.role,active=state.current_turn,phase=state.phase;
  $('chatBox').classList.toggle('chat-active',phase==='answering');$('game').querySelector('.game-state').classList.toggle('chat-open',phase==='answering');
  const sig=phase+'|'+state.current_type+'|'+(state.current_prompt||'')+'|'+(state.answer_submitted?'1':'0')+'|'+(state.evidence_kind||'');
- if(sig!==lastRoundSignature){$('game').classList.remove('animate');void $('game').offsetWidth;$('game').classList.add('animate');lastRoundSignature=sig}
+ lastRoundSignature=sig;
  ['typePanel','typeNotice','pickerPanel','waitingPanel','answerPanel'].forEach(id=>$(id).classList.add('hidden'));
  $('turn').textContent=active===me?'YOUR TURN ♥':(active==='host'?state.host_name:state.guest_name)+'’S TURN';
  $('hostPlayerName').textContent=state.host_name||'Host';$('guestPlayerName').textContent=state.guest_name||'Partner';$('hostPlayerStatus').textContent=active==='host'?'PLAYING NOW':'PLAYER 1';$('guestPlayerStatus').textContent=active==='guest'?'PLAYING NOW':'PLAYER 2';$('hostPlayer').classList.toggle('is-active',active==='host');$('guestPlayer').classList.toggle('is-active',active==='guest');
@@ -186,16 +211,28 @@ function renderNewGame(old){
  if(phase==='choose_prompt'){
   if(me===active){$('typeNotice').classList.remove('hidden');$('typeNoticeText').textContent=(active==='host'?state.host_name:state.guest_name)+' selected '+state.current_type.toUpperCase();$('waitingPanel').classList.remove('hidden');$('waitingTitle').textContent='Wait for your challenge';$('waitingText').textContent='Your partner is choosing one of three recommendations.'}
   else{$('pickerPanel').classList.remove('hidden');$('pickerHeading').textContent='Choose a '+state.current_type+' for '+(active==='host'?state.host_name:state.guest_name);
-   $('options').innerHTML=(state.challenge_options||[]).map((o,i)=>'<div class="choice-card"><div class="tag">RECOMMENDATION 0'+(i+1)+'</div><div class="question">'+escapeHtml(o.en)+'</div>'+(o.bn?'<div class="translation">'+escapeHtml(o.bn)+'</div>':'')+'<button data-pick="'+i+'">SELECT THIS</button></div>').join('');
-   document.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>selectPrompt(Number(btn.dataset.pick)));$('hostCustom').classList.toggle('hidden',me!=='host');
+   const optionSig=JSON.stringify(state.challenge_options||[]);
+   if($('options').dataset.signature!==optionSig){
+    $('options').innerHTML=(state.challenge_options||[]).map((o,i)=>'<div class="choice-card"><div class="tag">RECOMMENDATION 0'+(i+1)+'</div><div class="question">'+escapeHtml(o.en)+'</div>'+(o.bn?'<div class="translation">'+escapeHtml(o.bn)+'</div>':'')+'<button data-pick="'+i+'">SELECT THIS</button></div>').join('');
+    $('options').dataset.signature=optionSig;
+    document.querySelectorAll('#options [data-pick]').forEach(btn=>btn.onclick=()=>selectPrompt(Number(btn.dataset.pick)));
+   }
+   $('hostCustom').classList.toggle('hidden',me!=='host');
   }
  }
  if(phase==='answering'){
   $('answerPanel').classList.remove('hidden');$('kind').textContent=state.current_type.toUpperCase();$('question').textContent=state.current_prompt||'';$('questionBn').textContent=state.current_prompt_bn||'';
   const mine=me===active,submitted=!!state.answer_submitted;
   $('answerInputWrap').classList.toggle('hidden',!mine||submitted);$('submittedNote').classList.toggle('hidden',!submitted);
-  $('submittedNote').innerHTML=submitted?'<div class="tag">'+(state.current_type==='truth'?'ANSWER SHARED':'COMPLETION SHARED')+'</div><span class="answer-body">'+escapeHtml(state.current_answer||'')+'</span>':'';
-  $('evidenceTools').classList.toggle('hidden',!mine||state.current_type!=='dare'||submitted);$('finishTurn').classList.toggle('hidden',!mine||!submitted);$('skipBtn').classList.toggle('hidden',!mine);
+  const revealKey=submitted?String(state.round_no)+'|'+active+'|'+String(state.current_answer||''):'';
+  if(revealKey!==lastRevealSignature){
+   lastRevealSignature=revealKey;
+   $('submittedNote').innerHTML=submitted?'<div class="tag">'+(state.current_type==='truth'?'ANSWER REVEALED':'DARE COMPLETION REVEALED')+'</div><span class="answer-body">'+escapeHtml(state.current_answer||'')+'</span>'+(mine?'<p class="reveal-wait">Your answer is shared. Waiting for your partner…</p>':'<button class="reveal-continue" data-continue-reveal="1">TAP TO CONTINUE <span aria-hidden="true">→</span></button>'):'';
+   if(submitted){$('submittedNote').classList.remove('reveal-in');void $('submittedNote').offsetWidth;$('submittedNote').classList.add('reveal-in')}
+  }
+  const revealContinue=$('submittedNote').querySelector('[data-continue-reveal]');
+  if(revealContinue)revealContinue.onclick=()=>finish(state.current_type==='truth'?'truth_answered':'dare_completed');
+  $('evidenceTools').classList.toggle('hidden',!mine||state.current_type!=='dare'||submitted);$('finishTurn').classList.add('hidden');$('skipBtn').classList.toggle('hidden',!mine);
   $('completeBtn').textContent=state.current_type==='truth'?'SUBMIT ANSWER':'SUBMIT COMPLETION';
   $('answerHint').textContent=state.current_type==='truth'?'Your answer will be visible to both players.':'Confirm the Dare here; voice or video proof is optional and shared.';
   if(state.evidence_id&&state.evidence_id!==evidenceCacheId)loadEvidence(state.evidence_id);if(!state.evidence_id){evidenceCacheId='';evidenceCacheData=''}
@@ -217,10 +254,12 @@ async function selectPrompt(index){
  finally{working=false;refresh()}
 }
 async function finish(outcome){
- if(working)return;working=true;
- try{if(outcome!=='skipped'&&!state?.answer_submitted){const answer=$('answer').value.trim()||(state?.current_type==='dare'?'I completed the dare.':'');await rpc('tod_submit_answer',{p_code:roomCode,p_token:token,p_answer:answer});state.answer_submitted=true;state.current_answer=answer;}await rpc('tod_finish_turn',{p_code:roomCode,p_token:token,p_outcome:outcome});$('answer').value='';await refresh()}
- catch(e){toast(e.message||'Could not finish this turn.')}
- finally{working=false;refresh()}
+ if(working)return;
+ if(!state?.answer_submitted||state.role===state.current_turn){toast('Wait for your partner to submit and reveal the answer.');return}
+ working=true;
+ try{await rpc('tod_finish_turn',{p_code:roomCode,p_token:token,p_outcome:outcome});$('answer').value='';}
+ catch(e){toast(e.message||'Could not continue to the next turn.')}
+ finally{working=false;await refresh()}
 }
 async function submitAnswer(){if(working)return;const answer=$('answer').value.trim();if(!answer){toast('Please type your answer first.');return}working=true;try{await rpc('tod_submit_answer',{p_code:roomCode,p_token:token,p_answer:answer});await refresh();toast('Your answer is now shared with both players.','success')}catch(e){toast(e.message||'Could not submit answer.')}finally{working=false;refresh()}}
 let chatAttachmentCache={},chatAttachmentPending={},lastChatSignature='';
@@ -257,7 +296,7 @@ async function toggleChatVoice(){
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Voice recording is not supported in this browser.');return}
  try{chatStream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'audio/mp4';chatRecorder=new MediaRecorder(chatStream,{mimeType:mime});chatChunks=[];
  chatRecorder.ondataavailable=e=>{if(e.data?.size)chatChunks.push(e.data)};
- chatRecorder.onstop=()=>{const blob=new Blob(chatChunks,{type:mime});chatStream?.getTracks().forEach(t=>t.stop());chatStream=null;$('chatVoice').textContent='🎙';if(blob.size>2500000){toast('Voice message is too large. Keep it short.');return}const reader=new FileReader();reader.onload=()=>sendChatAttachment(reader.result,mime,'audio');reader.readAsDataURL(blob)};
+ chatRecorder.onstop=()=>{const blob=new Blob(chatChunks,{type:mime});chatStream?.getTracks().forEach(t=>t.stop());chatStream=null;setChatVoiceIcon(false);if(blob.size>2500000){toast('Voice message is too large. Keep it short.');return}const reader=new FileReader();reader.onload=()=>sendChatAttachment(reader.result,mime,'audio');reader.readAsDataURL(blob)};
  chatRecorder.start();setChatVoiceIcon(true);
  }catch(e){chatStream?.getTracks().forEach(t=>t.stop());chatStream=null;toast('Allow microphone access to record a voice message.')}
 }
