@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100b10"><meta name="description" content="Todduo — a private Truth or Dare game for two."><title>Todduo — Truth or Dare</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{color-scheme:dark;--bg:#10070d;--panel:#21121b;--line:#482333;--pink:#ff789b;--red:#d92750;--muted:#c7acb8;--soft:#f6dce5}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#60223c 0,#26121e 38%,var(--bg) 76%);color:#fff;font-family:'Manrope','DM Sans',system-ui,-apple-system,Segoe UI,sans-serif}main{width:min(100% - 30px,500px);margin:auto;padding:22px 0 40px}.hero{text-align:center;padding:18px 8px 20px}.heart{font-size:34px;color:var(--pink);text-shadow:0 0 25px #ff315577}.eyebrow{font-size:10px;letter-spacing:3px;color:#ffabc0;font-weight:800}.hero h1{font-family:'DM Sans','Manrope',sans-serif;font-weight:900;font-size:clamp(30px,8vw,42px);letter-spacing:1.5px;margin:7px 0}.hero h1 span{color:var(--pink)}.sub{color:var(--muted);font-size:13px;line-height:1.6}@keyframes rise{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}.screen:not(.hidden){animation:rise .32s ease both}button{transition:transform .18s ease,filter .18s ease}button:active{transform:scale(.985)}.panel{background:linear-gradient(145deg,#2b1723ee,#180d15f5);border:1px solid var(--line);border-radius:22px;padding:19px;margin:13px 0;box-shadow:0 15px 38px #0004}.panel h2{font-size:17px;margin:0 0 7px}.field{width:100%;padding:14px;border:1px solid #684052;border-radius:13px;background:#100910;color:#fff;font-size:15px;margin:7px 0;outline:none}.field:focus{border-color:var(--pink)}textarea.field{min-height:90px;resize:vertical}button{border:0;border-radius:13px;padding:14px 15px;width:100%;margin:6px 0;background:linear-gradient(100deg,#ed315e,#b31743);color:#fff;font-size:12px;font-weight:850;letter-spacing:.7px;cursor:pointer}button:disabled{opacity:.45}button.secondary{background:#392431;border:1px solid #654052}button.soft{background:#5b2941}.row{display:flex;gap:9px}.row>*{flex:1}.hidden{display:none!important}.tiny{font-size:11px;line-height:1.55;color:#bca5b0}.muted{color:var(--muted)}.pill{display:inline-block;padding:6px 10px;border:1px solid #704056;border-radius:99px;color:#ffabc0;font-size:10px;font-weight:800;letter-spacing:1px}.code{font-size:27px;letter-spacing:5px;font-weight:900;color:#ff91ad;margin:9px 0}.center{text-align:center}.status{text-align:center;color:#ffabc0;font-size:12px;min-height:18px;margin:8px 0}.divider{height:1px;background:#4b2939;margin:15px 0}.nav{display:flex;gap:7px;margin:10px 0 16px}.nav button{padding:11px 6px;font-size:10px;background:#2a1924;border:1px solid #4d2c3b}.nav button.active{background:#713047;border-color:#a64c69}.question{font-size:clamp(23px,6vw,30px);line-height:1.35;font-weight:750;text-align:center;padding:22px 3px 10px;min-height:100px}.translation{text-align:center;color:#f2bdce;font-size:16px;line-height:1.7;padding:0 8px 17px;min-height:55px}.turn{text-align:center;font-size:14px;font-weight:750;margin:12px}.scoregrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.score{border:1px solid #593145;background:#1a0f17;border-radius:16px;padding:14px;text-align:center}.score strong{display:block;font-size:23px;color:#ff9ab4;margin:5px}.score small{color:var(--muted);font-size:10px;letter-spacing:1px}.section-title{font-size:11px;letter-spacing:2px;color:#ffabc0;font-weight:800;margin:13px 0 7px}.footer{text-align:center;color:#987f8b;font-size:10px;padding:18px}.tag{color:#ffabc0;font-size:10px;letter-spacing:1px;font-weight:800}.reveal{font-size:27px;line-height:1.3;text-align:center;padding:25px 4px}.host-only{border:1px dashed #795064;border-radius:14px;padding:12px;margin-top:10px}
 
@@ -476,6 +476,135 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 }
 @media(prefers-reduced-motion:reduce){body::before{animation:none!important}}
 
+
+/* Todduo private chat — always-on, rounded ChatGPT-style composer */
+#game .game-state.chat-open .game-scroll{
+ height:58dvh!important;min-height:0!important;flex:0 0 58dvh!important;
+ padding-bottom:10px!important;
+}
+#game .chat-box.chat-active,
+#game .chat-box.chat-active.has-messages{
+ position:relative!important;inset:auto!important;display:flex!important;
+ flex-direction:column!important;gap:0!important;overflow:hidden!important;
+ width:calc(100% - 20px)!important;max-width:620px!important;
+ height:42dvh!important;max-height:42dvh!important;min-height:190px!important;
+ flex:0 0 42dvh!important;margin:0 auto 9px!important;
+ padding:12px 13px calc(10px + env(safe-area-inset-bottom))!important;
+ border:1px solid rgba(177,65,105,.42)!important;border-radius:24px!important;
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(153,34,83,.22),transparent 48%),
+  radial-gradient(ellipse at 100% 100%,rgba(91,30,81,.16),transparent 44%),
+  linear-gradient(155deg,rgba(35,15,27,.98),rgba(13,9,15,.99) 72%)!important;
+ box-shadow:0 14px 38px rgba(0,0,0,.38),0 0 30px rgba(130,26,70,.10),inset 0 1px rgba(255,255,255,.055)!important;
+ backdrop-filter:blur(24px)!important;text-align:left!important;
+}
+#game .chat-head{
+ flex:0 0 auto!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;
+ padding:1px 2px 10px!important;margin:0!important;
+ border-bottom:1px solid rgba(191,91,128,.18)!important;
+}
+#game .chat-head .tag{
+ color:#e9a2ba!important;font:800 10px/1.2 Inter,'DM Sans',sans-serif!important;
+ letter-spacing:1.35px!important;text-shadow:none!important;
+}
+#game .chat-head span{font:500 9px/1.35 Inter,sans-serif!important;color:#b99eac!important}
+#game .chat-log{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+ align-items:stretch!important;gap:9px!important;
+ width:100%!important;height:0!important;min-height:0!important;max-height:none!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;
+ margin:8px 0 10px!important;padding:5px 3px!important;
+ scrollbar-width:thin!important;scrollbar-color:#71334d transparent!important;
+}
+#game .chat-msg,#game .chat-msg.mine{
+ max-width:88%!important;width:fit-content!important;
+ padding:10px 13px!important;border:1px solid rgba(163,76,112,.30)!important;
+ border-radius:19px!important;
+ background:linear-gradient(145deg,#291622,#1b1019)!important;
+ color:#f8edf2!important;
+ font:400 13px/1.55 Inter,'DM Sans',sans-serif!important;
+ letter-spacing:-.12px!important;overflow-wrap:anywhere!important;
+ box-shadow:0 3px 10px rgba(0,0,0,.13)!important;
+}
+#game .chat-msg.mine{
+ align-self:flex-end!important;
+ background:linear-gradient(145deg,#512038,#351426)!important;
+ border-color:rgba(208,100,143,.38)!important;
+}
+#game .chat-msg b{display:inline-block!important;margin-bottom:3px!important;color:#e7a0b7!important;font:700 10px/1.3 Inter,sans-serif!important;letter-spacing:.1px!important}
+#game .chat-msg img,#game .chat-msg video{border-radius:13px!important;max-height:130px!important}
+#game .chat-msg audio{max-width:220px!important}
+#game .chat-empty{
+ display:flex;flex:1 1 auto;min-height:0;flex-direction:column;
+ align-items:center;justify-content:center;gap:5px;text-align:center;
+ color:#b99eac;padding:8px 14px;
+ font:400 11px/1.5 Inter,sans-serif;
+}
+#game .chat-empty-mark{
+ display:grid;place-items:center;width:34px;height:34px;margin-bottom:3px;
+ border:1px solid rgba(202,104,147,.28);border-radius:50%;
+ color:#e6a0b8;background:linear-gradient(145deg,#3a192b,#1c101a);
+ box-shadow:0 0 22px rgba(172,42,92,.15);font-size:16px;
+}
+#game .chat-empty b{color:#f4e6ed;font-size:12px;font-weight:700}
+#game .chat-compose{
+ flex:0 0 auto!important;display:flex!important;align-items:center!important;
+ gap:7px!important;padding:8px 0 0!important;margin:0!important;
+ border-top:1px solid rgba(191,91,128,.18)!important;
+}
+#game .chat-compose .chat-icon{
+ width:38px!important;height:38px!important;min-height:38px!important;
+ flex:0 0 38px!important;margin:0!important;padding:0!important;
+ border-radius:50%!important;background:linear-gradient(145deg,#382031,#21131e)!important;
+ border:1px solid #704058!important;color:#f0c4d4!important;
+ box-shadow:none!important;
+}
+#game .chat-compose .chat-icon svg{width:17px!important;height:17px!important}
+#game .chat-compose .chat-text{
+ flex:1 1 auto!important;min-width:0!important;width:0!important;
+ height:42px!important;min-height:42px!important;margin:0!important;
+ padding:0 16px!important;border:1px solid rgba(177,91,128,.34)!important;
+ border-radius:24px!important;background:rgba(8,6,10,.82)!important;
+ color:#fff!important;text-align:left!important;
+ font:400 13px/1.4 Inter,'DM Sans',sans-serif!important;
+ letter-spacing:0!important;box-shadow:inset 0 1px 5px rgba(0,0,0,.24)!important;
+}
+#game .chat-compose .chat-text::placeholder{color:#9d8491!important}
+#game .chat-compose .chat-send{
+ width:40px!important;height:40px!important;min-height:40px!important;
+ flex:0 0 40px!important;margin:0!important;padding:0!important;
+ border-radius:50%!important;border:1px solid #b44b70!important;
+ background:linear-gradient(145deg,#c83e6d,#812344)!important;
+ color:#fff!important;font-size:0!important;
+ box-shadow:0 5px 16px rgba(159,34,82,.25)!important;
+}
+#game .chat-compose .chat-send::after{content:'↑';font:700 21px/1 Inter,sans-serif}
+#game .chat-compose .chat-send:active{transform:scale(.94)!important}
+#game #question,#game #questionBn,#game #answer,#game .choice-card,
+#game #typePanel,#game #pickerPanel,#game #waitingPanel{
+ font-family:Inter,'DM Sans',Manrope,system-ui,sans-serif!important;
+}
+#game #question{font-weight:750!important;letter-spacing:-.65px!important}
+#game #questionBn{font-weight:500!important;letter-spacing:0!important}
+#game .chat-box *{text-rendering:optimizeLegibility}
+@media(max-width:380px){
+ #game .game-state.chat-open .game-scroll{height:56dvh!important;flex-basis:56dvh!important}
+ #game .chat-box.chat-active,#game .chat-box.chat-active.has-messages{
+  height:44dvh!important;max-height:44dvh!important;flex-basis:44dvh!important;
+  min-height:185px!important;padding:10px 10px calc(8px + env(safe-area-inset-bottom))!important;
+ }
+ #game .chat-compose{gap:5px!important}
+ #game .chat-compose .chat-icon{width:34px!important;height:34px!important;min-height:34px!important;flex-basis:34px!important}
+ #game .chat-compose .chat-send{width:36px!important;height:36px!important;min-height:36px!important;flex-basis:36px!important}
+ #game .chat-compose .chat-text{height:38px!important;min-height:38px!important;padding:0 12px!important}
+}
+@media(max-height:650px){
+ #game .game-state.chat-open .game-scroll{height:55dvh!important;flex-basis:55dvh!important}
+ #game .chat-box.chat-active,#game .chat-box.chat-active.has-messages{height:45dvh!important;max-height:45dvh!important;flex-basis:45dvh!important;min-height:165px!important}
+}
+@media(prefers-reduced-motion:reduce){#game .chat-box,#game .chat-msg{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -509,7 +638,23 @@ async function ensureDb(){if(db)return db;if(supabaseLoading)return supabaseLoad
 
 const $=id=>document.getElementById(id);let roomCode='',token='',role='',poller=null,working=false,state=null;
 const sessionKey=c=>'tod-session-'+c;const makeToken=()=>{if(!window.crypto?.getRandomValues)throw new Error('Secure browser support is unavailable. Please open this link in Chrome.');return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')};
-async function rpc(n,a){const client=await ensureDb();const {data,error}=await client.rpc(n,a);if(error)throw new Error(error.message||'Database request failed. Please try again.');return data}
+async function rpc(n,a){
+ const client=await ensureDb(),safeRead=n==='tod_get_room'||n==='tod_get_chat_attachment';
+ let lastError;
+ for(let attempt=0;attempt<(safeRead?2:1);attempt++){
+  try{const {data,error}=await client.rpc(n,a);if(error)throw new Error(error.message||'Database request failed. Please try again.');return data}
+  catch(e){
+   lastError=e;const message=String(e?.message||e||'');
+   const networkFailure=e instanceof TypeError||/failed to fetch|networkerror|load failed|fetch failed/i.test(message);
+   if(!networkFailure||attempt>=(safeRead?1:0))break;
+   await new Promise(resolve=>setTimeout(resolve,350*(attempt+1)));
+  }
+ }
+ const message=String(lastError?.message||lastError||'');
+ if(lastError instanceof TypeError||/failed to fetch|networkerror|load failed|fetch failed/i.test(message))
+  throw new Error('Connection interrupted. Check your internet and try again.');
+ throw lastError||new Error('Database request failed. Please try again.');
+}
 function status(t){$('gameStatus').textContent=t}
 function setScreen(name){document.querySelectorAll('.screen').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));}
 function openRoom(c,t,r){roomCode=c;token=t;role=r;try{localStorage.setItem(sessionKey(c),JSON.stringify({token:t,role:r}))}catch(e){console.warn('Session storage unavailable',e)}$('home').classList.add('hidden');$('app').classList.remove('hidden');$('roomCodeLabel').textContent=c;$('settingsTab').classList.toggle('hidden',r!=='host');document.querySelectorAll('.env').forEach(b=>b.classList.toggle('hidden',r!=='host'));const inviteUrl=location.origin+location.pathname+'?room='+encodeURIComponent(c);$('inviteLink').value=inviteUrl;setScreen('lobby');refresh();if(poller)clearInterval(poller);poller=setInterval(refresh,1800)}
@@ -562,7 +707,7 @@ let evidenceCacheId='',evidenceCacheData='',evidenceLoadPending='';
 async function loadEvidence(id){if(!id||id===evidenceCacheId||id===evidenceLoadPending)return;evidenceLoadPending=id;try{const r=await rpc('tod_get_evidence',{p_code:roomCode,p_token:token});if(r?.evidence_id===id){evidenceCacheId=id;evidenceCacheData=r.evidence_data||'';if(state?.evidence_id===id)renderNewGame(state)}}catch(e){toast(e.message||'Could not load dare proof.')}finally{evidenceLoadPending=''}}
 function renderNewGame(old){
  const me=state.role,active=state.current_turn,phase=state.phase;
- $('chatBox').classList.toggle('chat-active',phase==='answering');$('game').querySelector('.game-state').classList.toggle('chat-open',phase==='answering');
+ $('chatBox').classList.add('chat-active');$('game').querySelector('.game-state').classList.add('chat-open');
  const sig=phase+'|'+state.current_type+'|'+(state.current_prompt||'')+'|'+(state.answer_submitted?'1':'0')+'|'+(state.evidence_kind||'');
  lastRoundSignature=sig;
  ['typePanel','typeNotice','pickerPanel','waitingPanel','answerPanel'].forEach(id=>$(id).classList.add('hidden'));
@@ -643,17 +788,17 @@ async function loadChatAttachment(id){if(!id||chatAttachmentCache[id]||chatAttac
 function renderChat(){
  const log=$('chatLog');if(!log||!state)return;
  const items=state.messages||[],sig=JSON.stringify(items.map(m=>[m.id,m.body,m.attachment_id,m.attachment_kind,m.sender_role]));
- log.classList.toggle('hidden',items.length===0);
+ log.classList.remove('hidden');
  $('chatBox').classList.toggle('has-messages',items.length>0);
  if(sig===lastChatSignature)return;lastChatSignature=sig;
- log.innerHTML=items.map(m=>{
+ log.innerHTML=items.length?items.map(m=>{
   const who=m.sender_role===role?'You':m.sender_role==='host'?state.host_name:state.guest_name;
   const media=chatAttachmentCache[m.id];
   let attach='';
   if(m.attachment_id&&media){const src=media.attachment_data;attach=media.attachment_kind==='image'?'<img alt="Shared photo" src="'+src+'">':media.attachment_kind==='video'?'<video controls playsinline preload="metadata" src="'+src+'"></video>':'<audio controls preload="metadata" src="'+src+'"></audio>'}
   else if(m.attachment_id){attach='<span class="attachment-loading">Loading attachment…</span>';loadChatAttachment(m.id)}
   return '<div class="chat-msg '+(m.sender_role===role?'mine':'')+'"><b>'+escapeHtml(who)+'</b>'+(m.body?'<br>'+escapeHtml(m.body):'')+attach+'</div>';
- }).join('');
+ }).join(''):'<div class="chat-empty"><span class="chat-empty-mark">✦</span><b>Your private space</b><span>Say something sweet, share a photo or send a voice note.</span></div>';
  log.scrollTop=log.scrollHeight;
 }
 async function attachChatFile(file){
