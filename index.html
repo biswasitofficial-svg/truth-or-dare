@@ -957,6 +957,7 @@ let evidenceCacheId='',evidenceCacheData='',evidenceLoadPending='';
 async function loadEvidence(id){if(!id||id===evidenceCacheId||id===evidenceLoadPending)return;evidenceLoadPending=id;try{const r=await rpc('tod_get_evidence',{p_code:roomCode,p_token:token});if(r?.evidence_id===id){evidenceCacheId=id;evidenceCacheData=r.evidence_data||'';if(state?.evidence_id===id)renderNewGame(state)}}catch(e){toast(e.message||'Could not load dare proof.')}finally{evidenceLoadPending=''}}
 function renderNewGame(old){
  const me=state.role,active=state.current_turn,phase=state.phase;
+ if(phase!=='choose_prompt'&&window.promptFallbackTimer){clearTimeout(window.promptFallbackTimer);window.promptFallbackTimer=null;window.promptFallbackKey='';}
  $('chatBox').classList.add('chat-active');$('game').querySelector('.game-state').classList.add('chat-open');
  const sig=phase+'|'+state.current_type+'|'+(state.current_prompt||'')+'|'+(state.answer_submitted?'1':'0')+'|'+(state.evidence_kind||'');
  lastRoundSignature=sig;
@@ -979,6 +980,19 @@ function renderNewGame(old){
     });
    }
    $('hostCustom').classList.toggle('hidden',me!=='host');
+   const fallbackKey=roomCode+'|'+state.round_no+'|'+state.current_type+'|'+active;
+   if(!window.promptFallbackTimer&&window.promptFallbackKey!==fallbackKey){
+    window.promptFallbackKey=fallbackKey;
+    window.promptFallbackTimer=setTimeout(()=>{
+     window.promptFallbackTimer=null;
+     if(state?.phase!=='choose_prompt'||state.role===state.current_turn)return;
+     const pool=state.role==='guest'&&state.current_turn==='host'?guestOptionsForHost(state.current_type,state.challenge_options):state.challenge_options||[];
+     if(!pool.length)return;
+     const pick=Math.floor(Math.random()*pool.length);
+     if(state.role==='guest'&&state.current_turn==='host')selectCustomChallenge(pool[pick]);else selectPrompt(pick);
+     toast('সময় পেরিয়ে গেছে, তাই একটা প্রশ্ন নিজে থেকেই বেছে দেওয়া হয়েছে।','success');
+    },12000);
+   }
   }
  }
  if(phase==='answering'){
@@ -1214,7 +1228,7 @@ $('sendCustomPrompt').onclick=async()=>{
 $('sendChat').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}});
 $('chatCamera').onclick=()=>$('chatMediaInput').click();$('chatMediaInput').onchange=e=>{attachChatFile(e.target.files?.[0]);e.target.value=''};$('chatVoice').onclick=toggleChatVoice;
 $('answer').addEventListener('focus',()=>{$('chatBox').classList.add('keyboard-hidden')});$('answer').addEventListener('blur',()=>setTimeout(()=>$('chatBox').classList.remove('keyboard-hidden'),200));
-if(window.visualViewport){const adjustChatViewport=()=>{const gap=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);document.documentElement.style.setProperty('--keyboard-gap',gap+'px');if(gap>100)$('chatBox').classList.add('keyboard-hidden');else if(document.activeElement!==$('answer'))$('chatBox').classList.remove('keyboard-hidden')};window.visualViewport.addEventListener('resize',adjustChatViewport);window.visualViewport.addEventListener('scroll',adjustChatViewport);adjustChatViewport()}
+if(window.visualViewport){const adjustChatViewport=()=>{const gap=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);document.documentElement.style.setProperty('--keyboard-gap',gap+'px');if(gap>100)$('chatBox').classList.add('keyboard-hidden');else $('chatBox').classList.remove('keyboard-hidden')};window.visualViewport.addEventListener('resize',adjustChatViewport);window.visualViewport.addEventListener('scroll',adjustChatViewport);adjustChatViewport()}
 $('recordAudio').onclick=()=>recordMedia('audio');$('recordVideo').onclick=()=>recordMedia('video');
 $('saveBtn').onclick=save;
 $('polishPrompt').onclick=async()=>{
