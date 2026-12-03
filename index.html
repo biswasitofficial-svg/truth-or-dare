@@ -38,7 +38,7 @@ button{font-family:'DM Sans','Manrope',sans-serif;letter-spacing:1px}
 body.game-live{overflow:hidden;background:#050505}body.game-live>main{width:100%;max-width:none;margin:0;padding:0}
 body.game-live .hero,body.game-live .footer,body.game-live #roomSharePanel,body.game-live #nav,body.game-live #lobby,body.game-live #settings,body.game-live #score,body.game-live #final,body.game-live #exitBtn{display:none!important}
 body.game-live #app{display:block!important}body.game-live #game{display:block!important;position:fixed;inset:0;z-index:1000;overflow-y:auto;min-height:100dvh;padding:calc(12px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 0%,#4d0718 0,#14070c 42%,#050505 82%)}
-body.game-live #game{height:calc(100dvh - var(--keyboard-gap,0px))}body.game-live #game .game-state{width:min(100%,620px);min-height:calc(100dvh - 30px);margin:0 auto;padding:18px 14px 28px;border-radius:24px;display:flex;flex-direction:column;justify-content:flex-start}
+body.game-live #game{height:100dvh!important}body.game-live #game .game-state{width:min(100%,620px);min-height:calc(100dvh - 30px);margin:0 auto;padding:18px 14px 28px;border-radius:24px;display:flex;flex-direction:column;justify-content:flex-start}
 #game .answer-tools{display:flex;gap:8px;flex-wrap:wrap}#game .answer-tools button{flex:1;min-width:120px}
 #game .chat-box{margin-top:18px;border-top:1px solid #552033;padding-top:14px;text-align:left}#game .chat-log{max-height:190px;overflow:auto;display:flex;flex-direction:column;gap:7px;margin:10px 0}
 #game .chat-msg{max-width:88%;padding:9px 12px;border:1px solid #743047;border-radius:13px;background:#24101a;font-size:12px;line-height:1.5;overflow-wrap:anywhere}#game .chat-msg.mine{align-self:flex-end;background:#4a1023}
@@ -832,7 +832,7 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 @media(max-width:380px){#game .game-scroll{padding-left:10px!important;padding-right:10px!important}#game #typePanel,#game #typeNotice,#game #pickerPanel,#game #waitingPanel,#game #answerPanel{padding:12px 9px!important}}
 
 /* Stable private chat dock and no decorative flashing edge */
-#game .game-state{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#game{height:100dvh!important}#game .game-state{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
 #game .game-scroll{height:auto!important;min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important;padding-bottom:14px!important}
 #game .game-state.chat-open .game-scroll{height:auto!important;flex:1 1 auto!important}
 #game .chat-box,#game .chat-box.chat-active{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 clamp(205px,39dvh,310px)!important;height:clamp(205px,39dvh,310px)!important;max-height:clamp(205px,39dvh,310px)!important;min-height:0!important;width:100%!important;margin:0!important;padding:10px 11px calc(7px + env(safe-area-inset-bottom))!important;border:0!important;border-top:0!important;border-radius:16px 16px 0 0!important;box-shadow:none!important;overflow:hidden!important}
@@ -1344,7 +1344,7 @@ $('sendCustomPrompt').onclick=async()=>{
 $('sendChat').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}});
 $('chatCamera').onclick=()=>$('chatMediaInput').click();$('chatMediaInput').onchange=e=>{attachChatFile(e.target.files?.[0]);e.target.value=''};$('chatVoice').onclick=toggleChatVoice;
 $('answer').addEventListener('focus',()=>{$('chatBox').classList.add('keyboard-hidden')});$('answer').addEventListener('blur',()=>setTimeout(()=>$('chatBox').classList.remove('keyboard-hidden'),200));
-if(window.visualViewport){const adjustChatViewport=()=>{const gap=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);document.documentElement.style.setProperty('--keyboard-gap',gap+'px');/* Never hide private chat because its own input opened the keyboard. */if(document.activeElement===$('answer'))$('chatBox').classList.add('keyboard-hidden');else $('chatBox').classList.remove('keyboard-hidden')};window.visualViewport.addEventListener('resize',adjustChatViewport);window.visualViewport.addEventListener('scroll',adjustChatViewport);adjustChatViewport()}
+/* Keep the game/chat dock fixed; only the answer field temporarily hides chat. */
 $('recordAudio').onclick=()=>recordMedia('audio');$('recordVideo').onclick=()=>recordMedia('video');
 $('saveBtn').onclick=save;
 $('polishPrompt').onclick=async()=>{
