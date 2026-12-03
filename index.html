@@ -830,6 +830,20 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 #game #answerPanel .answer-actions{margin-top:8px!important}
 #game .partner-reaction{line-height:1.35;letter-spacing:.1px}
 @media(max-width:380px){#game .game-scroll{padding-left:10px!important;padding-right:10px!important}#game #typePanel,#game #typeNotice,#game #pickerPanel,#game #waitingPanel,#game #answerPanel{padding:12px 9px!important}}
+
+/* Stable private chat dock and no decorative flashing edge */
+#game .game-state{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#game .game-scroll{height:auto!important;min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important;padding-bottom:14px!important}
+#game .game-state.chat-open .game-scroll{height:auto!important;flex:1 1 auto!important}
+#game .chat-box,#game .chat-box.chat-active{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 clamp(205px,39dvh,310px)!important;height:clamp(205px,39dvh,310px)!important;max-height:clamp(205px,39dvh,310px)!important;min-height:0!important;width:100%!important;margin:0!important;padding:10px 11px calc(7px + env(safe-area-inset-bottom))!important;border:0!important;border-top:0!important;border-radius:16px 16px 0 0!important;box-shadow:none!important;overflow:hidden!important}
+#game .chat-box::before,#game .chat-box::after,#game .chat-head::before,#game .chat-head::after{content:none!important;display:none!important;animation:none!important;opacity:0!important}
+#game .chat-head{border:0!important;box-shadow:none!important;outline:0!important}
+#game .chat-compose{border:0!important;box-shadow:none!important}
+#game .chat-compose .chat-text{outline:0!important;box-shadow:none!important}
+#game .choice-card.choice-armed{border-color:#ff8da7!important;box-shadow:0 0 0 2px #ff527533,0 10px 24px #0005!important}
+#game .choice-card.choice-armed button{background:linear-gradient(110deg,#ff4569,#a90028)!important}
+@media(max-height:650px){#game .chat-box,#game .chat-box.chat-active{flex-basis:clamp(180px,40dvh,245px)!important;height:clamp(180px,40dvh,245px)!important;max-height:clamp(180px,40dvh,245px)!important}}
+
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -889,7 +903,7 @@ async function rpc(n,a){
 }
 function status(t){$('gameStatus').textContent=t}
 function setScreen(name){document.querySelectorAll('.screen').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));}
-function openRoom(c,t,r){roomCode=c;token=t;role=r;chatSeenIds=new Set();chatSeenInitialized=false;resultsShown=false;try{localStorage.setItem(sessionKey(c),JSON.stringify({token:t,role:r}))}catch(e){console.warn('Session storage unavailable',e)}$('home').classList.add('hidden');$('app').classList.remove('hidden');$('roomCodeLabel').textContent=c;$('settingsTab').classList.toggle('hidden',r!=='host');document.querySelectorAll('.env').forEach(b=>b.classList.toggle('hidden',r!=='host'));const inviteUrl=location.origin+location.pathname+'?room='+encodeURIComponent(c);$('inviteLink').value=inviteUrl;setScreen('lobby');refresh();if(poller)clearInterval(poller);poller=setInterval(refresh,1000)}
+function openRoom(c,t,r){roomCode=c;token=t;role=r;chatSeenIds=new Set();chatSeenInitialized=false;resultsShown=false;try{localStorage.setItem(sessionKey(c),JSON.stringify({token:t,role:r}))}catch(e){console.warn('Session storage unavailable',e)}$('home').classList.add('hidden');$('app').classList.remove('hidden');$('roomCodeLabel').textContent=c;$('settingsTab').classList.toggle('hidden',r!=='host');document.querySelectorAll('.env').forEach(b=>b.classList.toggle('hidden',r!=='host'));const inviteUrl=location.origin+location.pathname+'?room='+encodeURIComponent(c);$('inviteLink').value=inviteUrl;setScreen('lobby');refresh();if(poller)clearInterval(poller);poller=setInterval(refresh,750)}
 async function refresh(){if(!roomCode||working)return;try{state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});$('players').textContent=state.guest_name?state.host_name+' ♥ '+state.guest_name:state.host_name+' · Waiting for partner';renderPlayerPreferences();$('round').textContent=state.round_no;$('turn').textContent=state.ready?(state.is_my_turn?'IT IS YOUR TURN ♥':'WAITING FOR '+(state.current_turn==='host'?state.host_name:state.guest_name).toUpperCase()):'WAITING FOR YOUR PARTNER';$('lobbyTurn').textContent=state.ready?(state.host_preferences_set&&state.guest_preferences_set?'Both players are ready. Either player can flip the coin.':'Both players are here. Choose and save your own game style first.'):'Share your invite link to bring your partner in.';$('startBtn').classList.toggle('hidden',!!state.game_started);$('startBtn').textContent='কয়েন ফ্লিপ করো';$('startBtn').disabled=!(state.ready&&state.host_preferences_set&&state.guest_preferences_set);$('envLabel').textContent='Environment: '+state.environment;$('answer').classList.toggle('hidden',state.current_type!=='truth');$('pickRow').classList.toggle('hidden',!state.ready||!state.is_my_turn||!!state.current_prompt);$('promptCard').classList.toggle('hidden',!state.current_prompt);if(state.current_prompt){$('kind').textContent=state.current_type.toUpperCase();$('question').textContent=state.current_prompt;$('questionBn').textContent=state.current_prompt_bn||'';$('completeBtn').textContent=state.current_type==='truth'?'ANSWERED':'DARE COMPLETED';}renderScores();if(state.current_prompt&&$('game').classList.contains('hidden'))setScreen('game');}catch(e){status(e.message||'Connection issue.');}}
 function renderScores(){if(!state)return;const s=state.scores||{},h=s.host||{},g=s.guest||{};const players=[{name:state.host_name,data:h},{name:state.guest_name||'Partner',data:g}];$('scoreGrid').innerHTML=players.map(p=>'<div class="score"><div class="tiny">'+escapeHtml(p.name)+'</div><small>TRUTH ANSWERS</small><strong>'+p.data.truth+'</strong><small>DARES COMPLETED / ACCEPTED</small><strong>'+p.data.completed+' / '+p.data.accepted+'</strong><small>SKIPPED</small><strong>'+p.data.skips+'</strong></div>').join('')}
 
@@ -1026,7 +1040,7 @@ if(!$('lobbyNote')){const note=document.createElement('p');note.id='lobbyNote';n
 })();
 let lastRoundSignature='',lastRevealSignature='',lastReactionSignature='',partnerReactionTimer=null;
 async function refresh(){
- if(!roomCode||working)return;
+ if(!roomCode)return;
  try{const old=state;state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});
  $('players').textContent=state.guest_name?state.host_name+' ♥ '+state.guest_name:state.host_name+' · Waiting for partner';
  $('round').textContent=state.round_no;$('envLabel').textContent='Environment: '+state.environment;
@@ -1055,7 +1069,7 @@ function renderNewGame(old){
   node.textContent=incomingReaction.emoji==='❤️'?'❤️ Your partner sent you love':incomingReaction.emoji==='👍'?'👍 Your partner liked your answer':'👎 Your partner disliked your answer';
   node.classList.remove('hidden','reaction-pop');void node.offsetWidth;node.classList.add('reaction-pop');
   if(partnerReactionTimer)clearTimeout(partnerReactionTimer);
-  partnerReactionTimer=setTimeout(()=>node.classList.add('hidden'),3000);
+  partnerReactionTimer=setTimeout(()=>node.classList.add('hidden'),4500);
  }else if(!reactionSig){lastReactionSignature='';$('partnerReaction').classList.add('hidden')}
 
  lastRoundSignature=sig;
@@ -1075,10 +1089,16 @@ function renderNewGame(old){
    const shownOptions=guestMix?guestOptionsForHost(state.current_type,state.challenge_options):(state.challenge_options||[]);
    const optionSig=JSON.stringify(shownOptions);
    if($('options').dataset.signature!==optionSig){
-    $('options').innerHTML=shownOptions.map((o,i)=>'<div class="choice-card"><div class="tag">OPTION 0'+(i+1)+'</div><div class="question-sticker">'+promptSticker(o.en,state.current_type)+'</div><div class="question">'+escapeHtml(o.en)+'</div>'+(o.bn?'<div class="translation">'+escapeHtml(o.bn)+'</div>':'')+'<button data-pick="'+i+'">SELECT THIS</button></div>').join('');
+    $('options').innerHTML=shownOptions.map((o,i)=>'<div class="choice-card" data-choice-card="'+i+'"><div class="tag">OPTION 0'+(i+1)+'</div><div class="question-sticker">'+promptSticker(o.en,state.current_type)+'</div><div class="question">'+escapeHtml(o.en)+'</div>'+(o.bn?'<div class="translation">'+escapeHtml(o.bn)+'</div>':'')+'<button type="button" data-pick="'+i+'">REVIEW QUESTION</button></div>').join('');
     $('options').dataset.signature=optionSig;
     document.querySelectorAll('#options [data-pick]').forEach(btn=>btn.onclick=()=>{
-     const index=Number(btn.dataset.pick),chosen=shownOptions[index];
+     const index=Number(btn.dataset.pick),card=btn.closest('.choice-card');
+     if(btn.dataset.armed!=='yes'){
+      document.querySelectorAll('#options [data-pick]').forEach(other=>{other.dataset.armed='no';other.textContent='REVIEW QUESTION';other.closest('.choice-card')?.classList.remove('choice-armed')});
+      btn.dataset.armed='yes';btn.textContent='CONFIRM SELECTION';card?.classList.add('choice-armed');
+      return;
+     }
+     const chosen=shownOptions[index];
      if(guestMix)selectCustomChallenge(chosen);else selectPrompt(index);
     });
    }
@@ -1129,7 +1149,7 @@ async function selectPrompt(index){
 }
 async function sendReactionAndContinue(reaction){
  if(working)return;working=true;
- try{await rpc('tod_send_reaction',{p_code:roomCode,p_token:token,p_reaction:reaction});await new Promise(resolve=>setTimeout(resolve,2300));await rpc('tod_finish_turn',{p_code:roomCode,p_token:token,p_outcome:state.current_type==='truth'?'truth_answered':'dare_completed'});await refresh()}
+ try{await rpc('tod_send_reaction',{p_code:roomCode,p_token:token,p_reaction:reaction});await new Promise(resolve=>setTimeout(resolve,3600));await rpc('tod_finish_turn',{p_code:roomCode,p_token:token,p_outcome:state.current_type==='truth'?'truth_answered':'dare_completed'});await refresh()}
  catch(e){toast(e.message||'Could not send your reaction.')}
  finally{working=false;await refresh()}
 }
@@ -1150,7 +1170,7 @@ async function skipChallenge(){
  catch(e){toast(e.message||'Could not skip this challenge.')}
  finally{working=false;await refresh()}
 }
-async function submitAnswer(){if(working)return;const type=state?.current_type;let answer=$('answer').value.trim();if(type==='truth'&&!answer){toast('Please type your answer first.');$('answer').focus();return}if(type==='dare'&&!answer)answer='Dare completed.';if(!['truth','dare'].includes(type)){toast('There is no active challenge to submit.');return}working=true;try{await rpc('tod_submit_answer',{p_code:roomCode,p_token:token,p_answer:answer});$('answer').value='';await refresh();toast(type==='truth'?'Your answer is now shared.':'Dare completion shared.','success')}catch(e){toast(e.message||'Could not submit your turn.')}finally{working=false;refresh()}}
+async function submitAnswer(){if(working)return;const type=state?.current_type;let answer=$('answer').value.trim();if(type==='truth'&&!answer){toast('Please type your answer first.');$('answer').focus();return}if(type==='dare'&&!answer)answer='Dare completed.';if(!['truth','dare'].includes(type)){toast('There is no active challenge to submit.');return}working=true;try{await rpc('tod_submit_answer',{p_code:roomCode,p_token:token,p_answer:answer});$('answer').value='';await refresh()}catch(e){toast(e.message||'Could not submit your turn.')}finally{working=false;refresh()}}
 let chatAttachmentCache={},chatAttachmentPending={},lastChatSignature='';
 let chatSeenIds=new Set(),chatNewIds=new Set(),chatSeenInitialized=false,resultsShown=false;
 async function sendChatAttachment(data,mime,kind,body=''){
