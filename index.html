@@ -765,6 +765,20 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 #game .round-pill{padding:5px 8px!important;border-radius:10px!important;background:#160b11!important;border-color:#492033!important;letter-spacing:.4px!important}
 #game .player-avatar{box-shadow:none!important}
 @media(max-width:360px){#game .player-head{gap:2px!important;padding:5px!important}#game .player-meta b{max-width:48px!important}#game .player-meta small{font-size:7px!important}#game .round-pill{font-size:8px!important;padding:4px 5px!important}}
+
+/* Minimized chat stays docked at the bottom with its composer visible */
+#game .chat-box{transition:height .28s ease,flex-basis .28s ease,max-height .28s ease,padding .28s ease,opacity .2s ease}
+#game .chat-box.chat-minimized{height:96px!important;max-height:96px!important;min-height:96px!important;flex:0 0 96px!important;padding:8px 11px calc(7px + env(safe-area-inset-bottom))!important;overflow:hidden!important;cursor:default}
+#game .chat-box.chat-minimized .chat-log{display:none!important}
+#game .chat-box.chat-minimized .chat-compose{display:flex!important;flex:0 0 auto!important;visibility:visible!important;opacity:1!important}
+#game .chat-box.chat-minimized .chat-head{display:flex!important;min-height:25px!important;padding:0 3px 6px!important;align-items:center}
+#game .chat-box.chat-minimized .chat-head:after{content:none!important}
+#game .game-state.chat-collapsed .game-scroll{height:auto!important;min-height:0!important;flex:1 1 auto!important}
+#game .game-state.chat-collapsed .chat-box{margin-top:0!important}
+#game .chat-box.chat-minimized .chat-compose .chat-text{display:block!important}
+#game .chat-box.chat-minimized .chat-compose .chat-icon,
+#game .chat-box.chat-minimized .chat-compose .chat-send{display:grid!important}
+
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -982,8 +996,8 @@ function renderNewGame(old){
  const sig=phase+'|'+state.current_type+'|'+(state.current_prompt||'')+'|'+(state.answer_submitted?'1':'0')+'|'+(state.evidence_kind||'');
  lastRoundSignature=sig;
  ['typePanel','typeNotice','pickerPanel','waitingPanel','answerPanel'].forEach(id=>$(id).classList.add('hidden'));
- $('turn').textContent=active===me?'এবার তোমার পালা ♥':(active==='host'?state.host_name:state.guest_name)+'-এর পালা';
- $('hostPlayerName').textContent=state.host_name||'Host';$('guestPlayerName').textContent=state.guest_name||'Partner';$('hostPlayerStatus').textContent=active==='host'?'এখন খেলছে':'প্লেয়ার ১';$('guestPlayerStatus').textContent=active==='guest'?'এখন খেলছে':'প্লেয়ার ২';$('hostPlayer').classList.toggle('is-active',active==='host');$('guestPlayer').classList.toggle('is-active',active==='guest');const sc=state.scores||{},hs=sc.host||{},gs=sc.guest||{};$('round').textContent=((hs.truth||0)+(hs.completed||0))+' : '+((gs.truth||0)+(gs.completed||0));
+ $('turn').textContent=active===me?"It's your turn ♥":"It's "+(active==='host'?state.host_name:state.guest_name)+"'s turn ♥";
+ $('hostPlayerName').textContent=state.host_name||'Host';$('guestPlayerName').textContent=state.guest_name||'Partner';$('hostPlayerStatus').textContent=active==='host'?'NOW PLAYING':'PLAYER 1';$('guestPlayerStatus').textContent=active==='guest'?'NOW PLAYING':'PLAYER 2';$('hostPlayer').classList.toggle('is-active',active==='host');$('guestPlayer').classList.toggle('is-active',active==='guest');const sc=state.scores||{},hs=sc.host||{},gs=sc.guest||{};$('round').textContent=((hs.truth||0)+(hs.completed||0))+' : '+((gs.truth||0)+(gs.completed||0));
  if(phase==='choose_type'){if(me===active)$('typePanel').classList.remove('hidden');else{$('waitingPanel').classList.remove('hidden');$('waitingTitle').textContent='Your partner is choosing';$('waitingText').textContent='They are deciding between Truth and Dare.'}}
  if(phase==='choose_prompt'){
   if(me===active){$('typeNotice').classList.remove('hidden');$('typeNoticeText').textContent='You chose '+state.current_type.toUpperCase()+'. Your partner is picking your challenge.'}
@@ -1195,9 +1209,9 @@ async function startGame(){
  try{
   const result=await rpc('tod_start_game',{p_code:roomCode,p_token:token});
   const first=result?.first_turn||'host';
-  face.textContent=first==='host'?'১':'২';
-  $('coinCaption').textContent='কয়েন ফ্লিপ';
-  $('coinResult').textContent=(first==='host'?(state.host_name||'Host'):(state.guest_name||'Partner'))+' আগে খেলবে';
+  face.textContent=first==='host'?'1':'2';
+  $('coinCaption').textContent='COIN FLIP';
+  $('coinResult').textContent="It's "+(first==='host'?(state.host_name||'Host'):(state.guest_name||'Partner'))+"'s turn";
   await new Promise(resolve=>setTimeout(resolve,650));
   setScreen('game');await refresh();
  }catch(e){$('coinCaption').textContent='Flip to decide who goes first';toast(e.message||'Could not start the game.')}
@@ -1247,7 +1261,7 @@ $('sendCustomPrompt').onclick=async()=>{
 };
 $('sendChat').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}});
 let chatIdleTimer=null;
-function expandPrivateChat(){const box=$('chatBox');if(!box)return;box.classList.remove('chat-minimized');if(chatIdleTimer)clearTimeout(chatIdleTimer);chatIdleTimer=setTimeout(()=>{if(!box.contains(document.activeElement))box.classList.add('chat-minimized')},3800)}
+function expandPrivateChat(){const box=$('chatBox'),gameState=$('game')?.querySelector('.game-state');if(!box)return;box.classList.remove('chat-minimized');gameState?.classList.remove('chat-collapsed');if(chatIdleTimer)clearTimeout(chatIdleTimer);chatIdleTimer=setTimeout(()=>{if(!box.contains(document.activeElement)){box.classList.add('chat-minimized');gameState?.classList.add('chat-collapsed')}},3800)}
 function notePrivateChatActivity(){expandPrivateChat()}
 $('chatBox').querySelector('.chat-head').addEventListener('click',()=>{if($('chatBox').classList.contains('chat-minimized'))expandPrivateChat()});
 ['pointerdown','touchstart','keydown','input'].forEach(evt=>$('chatBox').addEventListener(evt,e=>{if(e.target.closest('.chat-head'))return;notePrivateChatActivity()},{passive:true}));
