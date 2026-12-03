@@ -746,6 +746,25 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 #game #skipBtn.hidden{display:none!important}
 #game .reaction-row{display:flex;justify-content:center;gap:14px;margin:18px auto 4px}
 #game .reaction-row button{width:54px;height:54px;min-height:54px;margin:0;padding:0;border-radius:50%;font-size:23px;letter-spacing:0;background:linear-gradient(145deg,#351322,#160a10);border:1px solid #713047}
+
+/* Compact private chat with gentle auto-collapse */
+#game .chat-box{transition:max-height .24s ease,padding .24s ease,opacity .2s ease;overflow:hidden;max-width:100%;box-sizing:border-box}
+#game .chat-box.chat-minimized{max-height:48px!important;padding-top:9px!important;padding-bottom:8px!important;cursor:pointer}
+#game .chat-box.chat-minimized .chat-log,#game .chat-box.chat-minimized .chat-compose,#game .chat-box.chat-minimized #chatMediaInput{display:none!important}
+#game .chat-box.chat-minimized .chat-head{padding:0!important;min-height:29px}
+#game .chat-box.chat-minimized .chat-head:after{content:'Tap to open';font-size:9px;color:#c58da0;letter-spacing:.3px}
+#game .chat-box:not(.chat-minimized){max-height:42dvh}
+#game .chat-log{max-height:23dvh!important;overflow-x:hidden!important;overflow-wrap:anywhere;word-break:break-word}
+#game .chat-compose{min-width:0;max-width:100%;box-sizing:border-box}
+#game .chat-compose>*{min-width:0}
+#game .chat-compose .chat-text{width:0;flex:1 1 0;min-width:0!important;box-sizing:border-box}
+#game .chat-msg{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+#game .chat-head{cursor:pointer;min-height:28px}
+#game .player-head{padding:6px 8px!important;border-radius:13px!important;box-shadow:0 4px 14px #0005!important;gap:6px!important}
+#game .player-meta b{max-width:clamp(48px,22vw,100px)!important}
+#game .round-pill{padding:5px 8px!important;border-radius:10px!important;background:#160b11!important;border-color:#492033!important;letter-spacing:.4px!important}
+#game .player-avatar{box-shadow:none!important}
+@media(max-width:360px){#game .player-head{gap:2px!important;padding:5px!important}#game .player-meta b{max-width:48px!important}#game .player-meta small{font-size:7px!important}#game .round-pill{font-size:8px!important;padding:4px 5px!important}}
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -841,7 +860,7 @@ document.querySelectorAll('[data-player-interest]').forEach(btn=>btn.addEventLis
  const key=btn.dataset.playerInterest;
  if(selectedPlayerInterests.has(key)){selectedPlayerInterests.delete(key);btn.classList.remove('selected')}
  else if(selectedPlayerInterests.size<3){selectedPlayerInterests.add(key);btn.classList.add('selected')}
- else{toast('সর্বোচ্চ ৩টা পছন্দ বেছে নিতে পারবে।');return}autoSavePlayerPreferences();
+ else{toast('You can choose up to three interests.');return}autoSavePlayerPreferences();
 }));
 async function savePlayerPreferences(){
  const b=$('savePreferencesBtn');if(b.disabled)return;
@@ -856,7 +875,7 @@ async function savePlayerPreferences(){
 }
 $('savePreferencesBtn')?.remove();
 let preferenceSaveChain=Promise.resolve();
-function autoSavePlayerPreferences(){if(!roomCode||state?.game_started)return;const style=selectedPlayerStyle,interests=Array.from(selectedPlayerInterests);preferenceSaveChain=preferenceSaveChain.then(async()=>{try{await rpc('tod_set_preferences',{p_code:roomCode,p_token:token,p_style:style,p_interests:interests});preferencesLoadedFor='';await refresh()}catch(e){toast(e.message||'পছন্দ সেভ করা যায়নি।')}})}
+function autoSavePlayerPreferences(){if(!roomCode||state?.game_started)return;const style=selectedPlayerStyle,interests=Array.from(selectedPlayerInterests);preferenceSaveChain=preferenceSaveChain.then(async()=>{try{await rpc('tod_set_preferences',{p_code:roomCode,p_token:token,p_style:style,p_interests:interests});preferencesLoadedFor='';await refresh()}catch(e){toast(e.message||'Could not save your preferences.','error')}})}
 const guestAdultPrompts={
  truth:[
   {en:'Have you ever hooked up with someone you barely knew?',bn:'এমন কারও সঙ্গে কি কখনো কাছাকাছি হয়েছ, যাকে খুব একটা চিনতে না?'},
@@ -990,7 +1009,7 @@ function renderNewGame(old){
      if(!pool.length)return;
      const pick=Math.floor(Math.random()*pool.length);
      if(state.role==='guest'&&state.current_turn==='host')selectCustomChallenge(pool[pick]);else selectPrompt(pick);
-     toast('সময় পেরিয়ে গেছে, তাই একটা প্রশ্ন নিজে থেকেই বেছে দেওয়া হয়েছে।','success');
+     toast('Time is up. A random prompt was selected.','success');
     },12000);
    }
   }
@@ -1006,7 +1025,7 @@ function renderNewGame(old){
    if(submitted){$('submittedNote').classList.remove('reveal-in');void $('submittedNote').offsetWidth;$('submittedNote').classList.add('reveal-in')}
   }
   const revealContinue=$('submittedNote').querySelector('[data-continue-reveal]');if(revealContinue)revealContinue.remove();
-  if(submitted&&!mine){$('submittedNote').insertAdjacentHTML('beforeend','<div class="reaction-row"><button type="button" data-react="👎">👎</button><button type="button" data-react="👍">👍</button><button type="button" data-react="❤️">❤️</button></div>');$('submittedNote').querySelectorAll('[data-react]').forEach(btn=>btn.onclick=()=>sendReactionAndContinue(btn.dataset.react));}
+  if(submitted&&!mine&&!$('submittedNote').querySelector('.reaction-row')){$('submittedNote').insertAdjacentHTML('beforeend','<div class="reaction-row"><button type="button" data-react="👎" aria-label="Dislike">👎</button><button type="button" data-react="👍" aria-label="Like">👍</button><button type="button" data-react="❤️" aria-label="Love">❤️</button></div>');$('submittedNote').querySelectorAll('[data-react]').forEach(btn=>btn.onclick=()=>sendReactionAndContinue(btn.dataset.react));}
   $('evidenceTools').classList.toggle('hidden',!mine||state.current_type!=='dare'||submitted);$('finishTurn').classList.add('hidden');$('skipBtn').classList.toggle('hidden',!mine||submitted);
   $('completeBtn').textContent=state.current_type==='truth'?'উত্তর পাঠাও':'ডেয়ার শেষ';
   $('answer').placeholder=state.current_type==='truth'?'এখানে উত্তর লেখো…':'চাইলে কিছু লিখতে পারো…';
@@ -1037,7 +1056,7 @@ async function selectPrompt(index){
  catch(e){toast(e.message||'Could not select that recommendation.')}
  finally{working=false;refresh()}
 }
-async function sendReactionAndContinue(reaction){if(working)return;working=true;try{await rpc('tod_send_message',{p_code:roomCode,p_token:token,p_body:reaction,p_attachment_data:null,p_attachment_mime:null,p_attachment_kind:null});await rpc('tod_finish_turn',{p_code:roomCode,p_token:token,p_outcome:state.current_type==='truth'?'truth_answered':'dare_completed'});await refresh()}catch(e){toast(e.message||'পরের পালায় যাওয়া যায়নি।')}finally{working=false;await refresh()}}
+async function sendReactionAndContinue(reaction){if(working)return;working=true;try{await rpc('tod_finish_turn',{p_code:roomCode,p_token:token,p_outcome:state.current_type==='truth'?'truth_answered':'dare_completed'});await refresh()}catch(e){toast(e.message||'Could not continue to the next turn.')}finally{working=false;await refresh()}}
 async function finish(outcome){
  if(working)return;
  if(!state?.answer_submitted||state.role===state.current_turn){toast('Wait for your partner to submit and reveal the answer.');return}
@@ -1226,6 +1245,16 @@ $('sendCustomPrompt').onclick=async()=>{
  finally{btn.disabled=false;btn.textContent='SEND QUESTION'}
 };
 $('sendChat').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}});
+let chatIdleTimer=null;
+function expandPrivateChat(){const box=$('chatBox');if(!box)return;box.classList.remove('chat-minimized');if(chatIdleTimer)clearTimeout(chatIdleTimer);chatIdleTimer=setTimeout(()=>{if(!box.contains(document.activeElement))box.classList.add('chat-minimized')},3800)}
+function notePrivateChatActivity(){expandPrivateChat()}
+$('chatBox').querySelector('.chat-head').addEventListener('click',()=>{if($('chatBox').classList.contains('chat-minimized'))expandPrivateChat();else if(chatIdleTimer)clearTimeout(chatIdleTimer)});
+['pointerdown','touchstart','keydown','input'].forEach(evt=>$('chatBox').addEventListener(evt,e=>{if(e.target.closest('.chat-head')&&evt==='pointerdown')return;notePrivateChatActivity()},{passive:true}));
+$('chatInput').addEventListener('focus',notePrivateChatActivity);
+$('sendChat').addEventListener('click',notePrivateChatActivity);
+$('chatCamera').addEventListener('click',notePrivateChatActivity);
+$('chatVoice').addEventListener('click',notePrivateChatActivity);
+
 $('chatCamera').onclick=()=>$('chatMediaInput').click();$('chatMediaInput').onchange=e=>{attachChatFile(e.target.files?.[0]);e.target.value=''};$('chatVoice').onclick=toggleChatVoice;
 $('answer').addEventListener('focus',()=>{$('chatBox').classList.add('keyboard-hidden')});$('answer').addEventListener('blur',()=>setTimeout(()=>$('chatBox').classList.remove('keyboard-hidden'),200));
 if(window.visualViewport){const adjustChatViewport=()=>{const gap=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);document.documentElement.style.setProperty('--keyboard-gap',gap+'px');if(gap>100)$('chatBox').classList.add('keyboard-hidden');else $('chatBox').classList.remove('keyboard-hidden')};window.visualViewport.addEventListener('resize',adjustChatViewport);window.visualViewport.addEventListener('scroll',adjustChatViewport);adjustChatViewport()}
