@@ -154,6 +154,35 @@ button:focus-visible,.field:focus-visible{outline:2px solid #ff91a8;outline-offs
  #game .chat-box.chat-active.has-messages{height:clamp(155px,29dvh,230px);min-height:155px;flex-basis:clamp(155px,29dvh,230px)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#game .chat-box{transition:none}#game .chat-msg{animation:none}}
+/* Todduo game-first visual refresh */
+:root{--bg:#080910;--panel:#151722;--line:#292d3b;--pink:#ff6578;--red:#ff3d58;--muted:#aab0c1;--soft:#fff0f2}
+body{background:radial-gradient(ellipse at 50% -12%,#4a1425 0,#17121e 38%,#080910 78%);letter-spacing:0}
+main{width:min(100% - 24px,480px);padding:clamp(12px,3vw,22px) 0 30px}
+.hero{padding:12px 8px 14px}.hero h1{font-size:clamp(28px,8vw,38px);letter-spacing:-1px}.eyebrow{letter-spacing:2px}
+.panel{border-radius:25px;padding:clamp(15px,4vw,21px);margin:10px 0;background:linear-gradient(145deg,rgba(29,27,40,.96),rgba(15,16,24,.98));border:1px solid #343443;box-shadow:0 18px 44px #0006,inset 0 1px #ffffff12}
+.panel h2{font-size:19px;margin:2px 0 8px;color:#fff;text-shadow:none}
+.tag,.section-title,.eyebrow{color:#ff8291;text-shadow:none}
+.tiny{font-size:11px;color:#9da4b6;line-height:1.45}
+button{min-height:48px;border-radius:16px;padding:13px 15px;font-size:11px;letter-spacing:.55px;background:linear-gradient(115deg,#ff526b,#d92750);box-shadow:0 7px 20px #f02b5033,inset 0 1px #ffffff35}
+button.secondary,.nav button{background:#202331;border:1px solid #393d4d;box-shadow:none}
+button.soft{background:linear-gradient(115deg,#ff8a8a,#ed4668)}
+.field{border-radius:15px;border-color:#373b4c;background:#0d0f17;text-align:left}
+.nav{gap:7px}.nav button{font-size:9px;min-height:43px;padding:10px 4px}.nav button.active{background:linear-gradient(110deg,#ff526b,#b71e43);border-color:#ff8291}
+.score{border-radius:18px;background:#10121c;border-color:#343849}.score strong{color:#ff8291}
+#lobby{overflow:hidden}#lobby .tag{font-size:10px}#lobby .env{font-size:10px}
+#lobby .divider{margin:12px 0;background:#303343}
+#lobbyTurn{font-size:13px;color:#e8dce3;margin:12px 0}
+#coinStage{display:grid;justify-items:center;gap:8px;padding:15px 10px 7px;margin:8px 0 10px;border:1px solid #343849;border-radius:22px;background:radial-gradient(circle at 50% 0,#4b1d2e88,transparent 72%),#11131d}
+.coin{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 32% 25%,#ffe3a2,#e9a23c 45%,#a85a1d 100%);border:5px solid #f8cf83;box-shadow:0 8px 0 #7b3d1d,0 13px 28px #0008,inset 0 0 0 3px #fff5;transform-style:preserve-3d}
+.coin span{font-size:30px;font-weight:1000;color:#6b321b;text-shadow:0 1px #fff8}
+.coin.flipping{animation:coinFlip 1.25s cubic-bezier(.2,.75,.25,1) both}
+@keyframes coinFlip{0%{transform:rotateY(0) rotateZ(0) translateY(0)}35%{transform:rotateY(720deg) rotateZ(12deg) translateY(-24px)}70%{transform:rotateY(1440deg) rotateZ(-8deg) translateY(-10px)}100%{transform:rotateY(1980deg) rotateZ(0) translateY(0)}}
+#coinCaption{font-size:11px;color:#b7bdcc;min-height:16px}
+#coinResult{font-size:12px;font-weight:900;color:#ff8a9a;min-height:18px;letter-spacing:.5px}
+#startBtn{margin-top:5px}
+.question{font-size:clamp(22px,6vw,29px);line-height:1.28}
+@media(max-width:380px){.row{gap:6px}.row button{padding:11px 6px;font-size:9px}.coin{width:78px;height:78px}}
+@media(prefers-reduced-motion:reduce){.coin.flipping{animation:none!important}}
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -165,7 +194,7 @@ button:focus-visible,.field:focus-visible{outline:2px solid #ff91a8;outline-offs
 <section id="app" class="hidden">
  <div class="panel center" id="roomSharePanel"><span class="pill">YOUR PRIVATE ROOM</span><div class="code" id="roomCodeLabel"></div><div class="sub" id="players"></div><input id="inviteLink" class="field" readonly><button id="copyBtn" class="secondary">COPY INVITE LINK</button><div class="tiny">Share this link with your partner.</div></div>
  <nav class="nav" id="nav"><button data-screen="lobby" class="active">LOBBY</button><button data-screen="game">PLAY</button><button data-screen="score">SCORE</button><button data-screen="settings" id="settingsTab">HOST SETTINGS</button></nav>
- <section id="lobby" class="screen panel"><div class="tag">GET READY</div><h2>Set the scene</h2><p class="tiny">Choose where you're playing. Recommendations will fit the mood.</p><div class="row"><button class="secondary env" data-env="indoor">INDOOR</button><button class="secondary env" data-env="outdoor">OUTDOOR</button><button class="secondary env" data-env="public">PUBLIC</button></div><p class="tiny" id="envLabel">Environment: Indoor</p><div class="divider"></div><div class="turn" id="lobbyTurn">Waiting for your partner…</div><button id="startBtn">LET'S PLAY</button></section>
+ <section id="lobby" class="screen panel"><div class="tag">READY?</div><h2>Set the mood</h2><div class="row"><button class="secondary env" data-env="indoor">INDOOR</button><button class="secondary env" data-env="outdoor">OUTDOOR</button><button class="secondary env" data-env="public">PUBLIC</button></div><p class="tiny" id="envLabel">Indoor</p><div class="divider"></div><div class="turn" id="lobbyTurn">Waiting for your partner…</div><div id="coinStage"><div class="coin" id="gameCoin" aria-label="Coin"><span id="coinFace">?</span></div><div id="coinCaption">Flip to decide who goes first</div><div id="coinResult" aria-live="polite"></div></div><button id="startBtn">FLIP COIN &amp; START</button></section>
  <section id="settings" class="screen panel hidden"><div class="tag">PRIVATE · HOST ONLY</div><h2>Your secret questions</h2><p class="tiny">Only the selected challenge is shared. Your partner will see every prompt in the same app style, with no source label.</p><label class="section-title">TRUTH QUESTIONS</label><textarea id="truths" class="field" placeholder="English question | বাংলা সাবটাইটেল&#10;What was your first impression of me? | আমাকে প্রথম দেখার পর তোমার কী ধারণা হয়েছিল?"></textarea><label class="section-title">DARES</label><textarea id="dares" class="field" placeholder="English dare | বাংলা সাবটাইটেল&#10;Give me your sweetest compliment. | আমাকে তোমার সবচেয়ে সুন্দর প্রশংসাটি করো।"></textarea><button id="saveBtn">SAVE PRIVATE CHALLENGES</button><div class="tiny" id="saveStatus"></div><div class="host-only tiny">Keep each challenge under 10 minutes, comfortable for both, and easy to skip.</div></section>
  <section id="game" class="screen hidden">
   <div class="panel center"><span class="pill">ROUND <span id="round">1</span></span><div class="turn" id="turn">Your turn</div><div id="pickRow" class="row"><button id="truthBtn" class="soft">TRUTH</button><button id="dareBtn">DARE</button></div><div id="promptCard" class="hidden"><div class="tag" id="kind"></div><div class="question" id="question">Your question appears here.</div><div class="translation" id="questionBn"></div><textarea id="answer" class="field hidden" placeholder="Your answer (only on this phone)"></textarea><div class="row"><button id="completeBtn">DONE</button><button id="skipBtn" class="secondary">SKIP</button></div><p class="tiny">Your comfort comes first. You can always skip.</p></div><div id="gameStatus" class="status"></div></div>
@@ -385,9 +414,21 @@ async function recordMedia(kind){
 }
 window.addEventListener('pagehide',()=>{mediaStream?.getTracks().forEach(t=>t.stop());chatStream?.getTracks().forEach(t=>t.stop())});
 async function startGame(){
- if(role!=='host')return;
- try{await rpc('tod_start_game',{p_code:roomCode,p_token:token});setScreen('game');await refresh()}
- catch(e){toast(e.message||'Could not start the game.')}
+ if(role!=='host'||working)return;
+ if(!state?.ready){toast('Waiting for your partner to join.');return}
+ working=true;const btn=$('startBtn'),coin=$('gameCoin'),face=$('coinFace');
+ btn.disabled=true;btn.textContent='FLIPPING…';$('coinResult').textContent='';$('coinCaption').textContent='Let fate choose the first player';
+ coin.classList.remove('flipping');void coin.offsetWidth;coin.classList.add('flipping');
+ try{
+  const result=await rpc('tod_start_game',{p_code:roomCode,p_token:token});
+  const first=result?.first_turn||'host';
+  face.textContent=first==='host'?'H':'T';
+  $('coinCaption').textContent='COIN TOSS';
+  $('coinResult').textContent=(first==='host'?(state.host_name||'Host'):(state.guest_name||'Partner'))+' GOES FIRST';
+  await new Promise(resolve=>setTimeout(resolve,650));
+  setScreen('game');await refresh();
+ }catch(e){$('coinCaption').textContent='Flip to decide who goes first';toast(e.message||'Could not start the game.')}
+ finally{working=false;btn.disabled=false;btn.textContent='FLIP COIN & START'}
 }
 function parseList(id){
  return $(id).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{
