@@ -844,6 +844,85 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 #game .choice-card.choice-armed button{background:linear-gradient(110deg,#ff4569,#a90028)!important}
 @media(max-height:650px){#game .chat-box,#game .chat-box.chat-active{flex-basis:clamp(180px,40dvh,245px)!important;height:clamp(180px,40dvh,245px)!important;max-height:clamp(180px,40dvh,245px)!important}}
 
+
+/* Mobile-first fixed home viewport: fit the complete entry screen without page scrolling */
+@supports (height: 100svh){
+ body:has(#home:not(.hidden)){height:100svh;min-height:100svh;overflow:hidden}
+}
+body:has(#home:not(.hidden)){height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none}
+body:has(#home:not(.hidden))>main{
+ width:min(100% - 24px,460px)!important;height:100dvh!important;min-height:0!important;
+ margin:0 auto!important;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 8px)!important;
+ display:flex!important;flex-direction:column!important;overflow:hidden!important;gap:5px!important
+}
+body:has(#home:not(.hidden)) .hero{
+ flex:0 0 auto!important;padding:clamp(5px,1.5dvh,13px) 5px clamp(4px,1dvh,9px)!important;
+ display:flex;flex-direction:column;align-items:center;justify-content:center
+}
+body:has(#home:not(.hidden)) .hero-brandmark{font-size:clamp(19px,5dvh,29px)!important;line-height:1!important;margin:0 0 3px!important}
+body:has(#home:not(.hidden)) .eyebrow{font-size:clamp(8px,1.5dvh,10px)!important;letter-spacing:2px!important;line-height:1.2}
+body:has(#home:not(.hidden)) .hero h1{font-size:clamp(27px,6.2dvh,39px)!important;line-height:1!important;margin:3px 0!important}
+body:has(#home:not(.hidden)) .hero .sub{font-size:clamp(10px,1.8dvh,12px)!important;line-height:1.25!important;margin:2px 0!important}
+body:has(#home:not(.hidden)) .hero-accent{margin:4px auto 0!important}
+body:has(#home:not(.hidden)) #home{
+ flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;
+ justify-content:center!important;gap:clamp(7px,1.5dvh,13px)!important;overflow:hidden!important
+}
+body:has(#home:not(.hidden)) #home .panel{
+ flex:1 1 0!important;min-height:0!important;margin:0!important;
+ padding:clamp(11px,2.2dvh,18px) clamp(13px,4vw,19px)!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;gap:clamp(3px,.8dvh,7px)!important;
+ border-radius:19px!important;overflow:hidden!important
+}
+body:has(#home:not(.hidden)) #home .tag{font-size:clamp(8px,1.4dvh,10px)!important;line-height:1.2}
+body:has(#home:not(.hidden)) #home h2{font-size:clamp(14px,2.5dvh,18px)!important;line-height:1.2!important;margin:1px 0!important}
+body:has(#home:not(.hidden)) #home .tiny{font-size:clamp(9px,1.55dvh,11px)!important;line-height:1.35!important;margin:1px 0!important}
+body:has(#home:not(.hidden)) #home .field{
+ flex:0 0 auto!important;height:clamp(39px,6.1dvh,48px)!important;min-height:0!important;
+ margin:2px 0!important;padding:8px 12px!important;font-size:clamp(12px,2vw,14px)!important;border-radius:12px!important
+}
+body:has(#home:not(.hidden)) #home button{
+ flex:0 0 auto!important;min-height:clamp(39px,6.2dvh,47px)!important;
+ margin:2px 0!important;padding:9px 12px!important;font-size:clamp(10px,1.8vw,12px)!important;border-radius:12px!important
+}
+body:has(#home:not(.hidden)) #home #homeStatus,
+body:has(#home:not(.hidden)) #home #joinStatus{min-height:0!important;margin:0!important;font-size:9px!important;line-height:1.2!important}
+body:has(#home:not(.hidden)) .footer{flex:0 0 auto!important;padding:4px 0 1px!important;font-size:9px!important}
+body:has(#home:not(.hidden)) .toast-stack{top:calc(env(safe-area-inset-top) + 6px)!important}
+@media(max-height:700px){
+ body:has(#home:not(.hidden))>main{padding-top:calc(env(safe-area-inset-top) + 4px)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 4px)!important}
+ body:has(#home:not(.hidden)) .hero{padding-top:2px!important;padding-bottom:2px!important}
+ body:has(#home:not(.hidden)) .hero-brandmark{display:none!important}
+ body:has(#home:not(.hidden)) #home .panel{padding-top:8px!important;padding-bottom:8px!important}
+}
+@media(max-width:360px){
+ body:has(#home:not(.hidden))>main{width:calc(100% - 18px)!important}
+ body:has(#home:not(.hidden)) #home{gap:6px!important}
+ body:has(#home:not(.hidden)) #home .panel{padding-left:11px!important;padding-right:11px!important}
+ body:has(#home:not(.hidden)) #home .field{height:38px!important}
+ body:has(#home:not(.hidden)) #home button{min-height:38px!important;letter-spacing:.5px!important}
+}
+@media(max-height:580px){
+ body:has(#home:not(.hidden)) .hero h1{font-size:25px!important}
+ body:has(#home:not(.hidden)) .hero .sub{display:none!important}
+ body:has(#home:not(.hidden)) #home .panel{gap:2px!important;padding-top:6px!important;padding-bottom:6px!important}
+ body:has(#home:not(.hidden)) #home .field{height:34px!important}
+ body:has(#home:not(.hidden)) #home button{min-height:34px!important}
+}
+/* Compact, touch-friendly private-chat controls across narrow phones */
+#game .chat-compose{display:flex!important;align-items:center!important;gap:clamp(4px,1.4vw,8px)!important;width:100%!important;min-width:0!important}
+#game .chat-compose .chat-icon{width:clamp(34px,10vw,40px)!important;height:clamp(34px,10vw,40px)!important;flex:0 0 clamp(34px,10vw,40px)!important}
+#game .chat-compose .chat-send{width:clamp(38px,11vw,44px)!important;height:clamp(36px,10vw,40px)!important;flex:0 0 clamp(38px,11vw,44px)!important}
+#game .chat-compose .chat-text{flex:1 1 0!important;width:0!important;min-width:0!important;height:clamp(38px,10vw,42px)!important;min-height:38px!important;font-size:16px!important}
+#game .chat-head{flex:0 0 auto!important}
+#game .chat-log{min-width:0!important;overflow-x:hidden!important;overscroll-behavior-y:contain!important}
+@media(max-width:340px){
+ #game .chat-compose{gap:4px!important}
+ #game .chat-compose .chat-icon{width:32px!important;height:32px!important;flex-basis:32px!important}
+ #game .chat-compose .chat-send{width:36px!important;height:34px!important;flex-basis:36px!important}
+ #game .chat-compose .chat-text{padding-left:9px!important;padding-right:9px!important}
+}
+
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
