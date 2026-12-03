@@ -827,6 +827,40 @@ async function savePlayerPreferences(){
  finally{b.disabled=false;b.textContent='SAVE MY PREFERENCES'}
 }
 $('savePreferencesBtn').onclick=savePlayerPreferences;
+const guestAdultPrompts={
+ truth:[
+  {en:'Have you ever hooked up with someone you barely knew?',bn:'এমন কারও সঙ্গে কি কখনো ঘনিষ্ঠ হয়েছ, যাকে খুব একটা চিনতে না?'},
+  {en:'What is the boldest place where you have kissed someone?',bn:'কাউকে চুমু খাওয়ার সবচেয়ে সাহসী জায়গাটি কোথায় ছিল?'},
+  {en:'Have you ever had a friends-with-benefits situation?',bn:'কখনো কি এমন বন্ধুত্ব ছিল, যেখানে বন্ধুত্বের বাইরেও শারীরিক ঘনিষ্ঠতা ছিল?'},
+  {en:'What is your biggest turn-on that you rarely admit out loud?',bn:'এমন কোন বিষয় তোমাকে সবচেয়ে বেশি আকৃষ্ট করে, যা মুখে খুব কমই স্বীকার করো?'},
+  {en:'Have you ever sent a risky photo or message and immediately regretted it?',bn:'কখনো কি সাহসী কোনো ছবি বা মেসেজ পাঠিয়ে সঙ্গে সঙ্গেই আফসোস হয়েছে?'},
+  {en:'What is the most daring thing you have done during a private moment?',bn:'একান্ত মুহূর্তে করা তোমার সবচেয়ে সাহসী কাজটি কী?'},
+  {en:'What kind of flirting works on you even when you try to resist?',bn:'কেমন ফ্লার্টিং তোমার ওপর কাজ করে, চাইলেও যা এড়িয়ে যেতে পারো না?'},
+  {en:'Have you ever had a one-night stand, or would you consider one?',bn:'কখনো কি ওয়ান-নাইট স্ট্যান্ড হয়েছে, নাকি এমন অভিজ্ঞতার কথা ভাবতে পারো?'},
+  {en:'What is one intimate boundary you never compromise on?',bn:'ঘনিষ্ঠতার ক্ষেত্রে এমন কোন সীমারেখা আছে, যেটা কখনোই অতিক্রম করতে দাও না?'}
+ ],
+ dare:[
+  {en:'Whisper a bold but respectful compliment close to the other player.',bn:'অন্য খেলোয়াড়ের কাছে গিয়ে সাহসী কিন্তু সম্মানজনক একটি প্রশংসা ফিসফিস করে বলো।'},
+  {en:'Give your best slow, confident walk across the room.',bn:'ঘরের এক প্রান্ত থেকে অন্য প্রান্তে ধীর, আত্মবিশ্বাসী ভঙ্গিতে হেঁটে দেখাও।'},
+  {en:'Describe your ideal private night without using the words romantic or love.',bn:'রোমান্টিক বা ভালোবাসা শব্দ দুটি ব্যবহার না করে তোমার আদর্শ একান্ত সন্ধ্যার বর্ণনা দাও।'},
+  {en:'Share one secret fantasy you feel comfortable talking about.',bn:'এমন একটি গোপন কল্পনার কথা বলো, যা নিয়ে কথা বলতে তুমি স্বচ্ছন্দ।'},
+  {en:'Deliver your smoothest pickup line with a completely straight face.',bn:'একদম গম্ভীর মুখে তোমার সবচেয়ে স্মুথ পিকআপ লাইনটি বলো।'},
+  {en:'Act out how you would flirt if you had only ten seconds.',bn:'মাত্র দশ সেকেন্ড সময় পেলে কীভাবে ফ্লার্ট করতে, অভিনয় করে দেখাও।'},
+  {en:'Share a cheeky compliment you would usually keep to yourself.',bn:'সাধারণত নিজের মধ্যে রেখে দাও—এমন একটু দুষ্টু প্রশংসা করো।'},
+  {en:'Create a 15-second scene that would make a movie date blush.',bn:'১৫ সেকেন্ডের এমন একটি দৃশ্য বানাও, যা সিনেমার ডেটে কাউকে লজ্জা দেবে।'}
+ ]
+};
+function guestOptionsForHost(type,normalOptions){
+ const normals=(normalOptions||[]).slice(0,2);
+ const bank=guestAdultPrompts[type]||guestAdultPrompts.truth;
+ const pick=bank[Math.floor(Math.random()*bank.length)];
+ const fallback={en:'What is something people often misunderstand about you?',bn:'মানুষ তোমাকে নিয়ে প্রায়ই কোন বিষয়টি ভুল বোঝে?'};
+ return [
+  {...(normals[0]||fallback),guestCustom:true},
+  {...pick,guestCustom:true},
+  {...(normals[1]||fallback),guestCustom:true}
+ ];
+}
 function promptSticker(prompt,type){
  const p=String(prompt||'').toLowerCase();
  let item={emoji:type==='dare'?'🎯':'💭',label:type==='dare'?'YOUR MOMENT':'GET CURIOUS'};
@@ -862,11 +896,11 @@ $('createBtn').onclick=create;$('joinBtn').onclick=join;$('saveBtn').onclick=sav
 if(!$('lobbyNote')){const note=document.createElement('p');note.id='lobbyNote';note.className='tiny';$('lobby').appendChild(note)}
 (function(){
  const game=$('game');
- game.innerHTML='<div class="panel center game-state"><div class="game-scroll"><div class="game-top"><div class="player-head"><div class="player-chip" id="hostPlayer"><span class="player-avatar">👨</span><span class="player-meta"><b id="hostPlayerName">Host</b><small id="hostPlayerStatus">PLAYER 1</small></span></div><div class="round-pill">ROUND <b id="round">1</b></div><div class="player-chip" id="guestPlayer"><span class="player-avatar">👩</span><span class="player-meta"><b id="guestPlayerName">Partner</b><small id="guestPlayerStatus">PLAYER 2</small></span></div><button id="leaveGame" class="secondary exit-mini" aria-label="Exit game">×</button></div></div><div class="turn" id="turn"></div><div id="typePanel" class="hidden"><div class="tag">YOUR CHOICE</div><h2>Truth or Dare?</h2><p class="tiny">Choose one. Your partner will pick your challenge.</p><div class="row"><button id="truthBtn">TRUTH</button><button id="dareBtn">DARE</button></div></div><div id="typeNotice" class="hidden"><div class="wait-heart">♥</div><div class="turn" id="typeNoticeText"></div><p class="tiny">Your partner is choosing a challenge for you.</p></div><div id="pickerPanel" class="hidden"><div class="tag">PICK FOR YOUR PARTNER</div><h2 id="pickerHeading">Choose one recommendation</h2><p class="tiny">Three thoughtful options, ready for this round.</p><div id="options"></div><div id="hostCustom" class="custom-prompt hidden"><div class="tag">HOST CUSTOM QUESTION</div><textarea id="customPrompt" class="field" placeholder="Write in Bangla or English — we’ll prepare both languages…"></textarea><button id="sendCustomPrompt">PREPARE &amp; SEND</button><p class="tiny">Your prompt will be refined into natural English and Bangla before it appears.</p></div></div><div id="waitingPanel" class="hidden"><div class="wait-heart">♥</div><h2 id="waitingTitle">Waiting for your partner…</h2><p id="waitingText" class="tiny">They are making a choice for your turn.</p></div><div id="answerPanel" class="hidden"><div class="tag" id="kind"></div><div id="questionSticker" class="question-sticker" aria-live="polite"></div><div class="question" id="question"></div><div class="translation" id="questionBn"></div><div id="answerInputWrap"><textarea id="answer" class="field" placeholder="Type your answer here…"></textarea><div class="answer-actions"><button id="completeBtn">SUBMIT ANSWER</button><button id="skipBtn" class="secondary hidden" type="button">SKIP</button></div><p class="tiny" id="answerHint">Your answer will be visible to both players.</p></div><div id="submittedNote" class="answer-shared hidden"></div><div id="evidenceTools" class="hidden"><div class="tag">DARE PROOF · OPTIONAL</div><p class="tiny">Record a short voice note or video. Both players can see or hear it.</p><div class="answer-tools"><button id="recordAudio" class="secondary">RECORD VOICE</button><button id="recordVideo" class="secondary">RECORD VIDEO</button></div><div id="recordStatus" class="tiny"></div></div><div id="evidenceShared" class="evidence-shared hidden"></div><button id="finishTurn" class="hidden">COMPLETE TURN</button><p class="tiny">Your comfort comes first. You can always skip.</p></div><div id="gameStatus" class="status"></div></div><div id="chatBox" class="chat-box"><div class="chat-head"><div class="tag">PRIVATE CHAT</div><span id="chatMode">Only visible to you two</span></div><div id="chatLog" class="chat-log"></div><div class="chat-compose"><button id="chatCamera" class="chat-icon secondary" type="button" aria-label="Attach photo or video" title="Photo or video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button id="chatVoice" class="chat-icon secondary" type="button" aria-label="Record voice message" title="Voice message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></button><input id="chatInput" class="field chat-text" maxlength="2000" placeholder="Message your partner…"><button id="sendChat" class="chat-send" type="button">➤</button></div><input id="chatMediaInput" type="file" accept="image/*,video/*" hidden></div></div>';
+ game.innerHTML='<div class="panel center game-state"><div class="game-scroll"><div class="game-top"><div class="player-head"><div class="player-chip" id="hostPlayer"><span class="player-avatar">👨</span><span class="player-meta"><b id="hostPlayerName">Host</b><small id="hostPlayerStatus">PLAYER 1</small></span></div><div class="round-pill">ROUND <b id="round">1</b></div><div class="player-chip" id="guestPlayer"><span class="player-avatar">👩</span><span class="player-meta"><b id="guestPlayerName">Partner</b><small id="guestPlayerStatus">PLAYER 2</small></span></div><button id="leaveGame" class="secondary exit-mini" aria-label="Exit game">×</button></div></div><div class="turn" id="turn"></div><div id="typePanel" class="hidden"><div class="tag">YOUR CHOICE</div><h2>Truth or Dare?</h2><p class="tiny">Choose one. Your partner will pick your challenge.</p><div class="row"><button id="truthBtn">TRUTH</button><button id="dareBtn">DARE</button></div></div><div id="typeNotice" class="hidden"><div class="wait-heart">♥</div><div class="turn" id="typeNoticeText"></div><p class="tiny">Your partner is choosing a challenge for you.</p></div><div id="pickerPanel" class="hidden"><div class="tag">PICK FOR YOUR PARTNER</div><h2 id="pickerHeading">Choose one recommendation</h2><p class="tiny">Three thoughtful options, ready for this round.</p><div id="options"></div><div id="hostCustom" class="custom-prompt hidden"><div class="tag">HOST CUSTOM QUESTION</div><textarea id="customPrompt" class="field" placeholder="Write a question. Use English | বাংলা to add both versions…"></textarea><button id="sendCustomPrompt">SEND QUESTION</button><p class="tiny">Only the selected question will be shared.</p></div></div><div id="waitingPanel" class="hidden"><div class="wait-heart">♥</div><h2 id="waitingTitle">Waiting for your partner…</h2><p id="waitingText" class="tiny">They are making a choice for your turn.</p></div><div id="answerPanel" class="hidden"><div class="tag" id="kind"></div><div id="questionSticker" class="question-sticker" aria-live="polite"></div><div class="question" id="question"></div><div class="translation" id="questionBn"></div><div id="answerInputWrap"><textarea id="answer" class="field" placeholder="Type your answer here…"></textarea><div class="answer-actions"><button id="completeBtn">SUBMIT ANSWER</button><button id="skipBtn" class="secondary hidden" type="button">SKIP</button></div><p class="tiny" id="answerHint">Your answer will be visible to both players.</p></div><div id="submittedNote" class="answer-shared hidden"></div><div id="evidenceTools" class="hidden"><div class="tag">DARE PROOF · OPTIONAL</div><p class="tiny">Record a short voice note or video. Both players can see or hear it.</p><div class="answer-tools"><button id="recordAudio" class="secondary">RECORD VOICE</button><button id="recordVideo" class="secondary">RECORD VIDEO</button></div><div id="recordStatus" class="tiny"></div></div><div id="evidenceShared" class="evidence-shared hidden"></div><button id="finishTurn" class="hidden">COMPLETE TURN</button><p class="tiny">Your comfort comes first. You can always skip.</p></div><div id="gameStatus" class="status"></div></div><div id="chatBox" class="chat-box"><div class="chat-head"><div class="tag">PRIVATE CHAT</div><span id="chatMode">Only visible to you two</span></div><div id="chatLog" class="chat-log"></div><div class="chat-compose"><button id="chatCamera" class="chat-icon secondary" type="button" aria-label="Attach photo or video" title="Photo or video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button id="chatVoice" class="chat-icon secondary" type="button" aria-label="Record voice message" title="Voice message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></button><input id="chatInput" class="field chat-text" maxlength="2000" placeholder="Message your partner…"><button id="sendChat" class="chat-send" type="button">➤</button></div><input id="chatMediaInput" type="file" accept="image/*,video/*" hidden></div></div>';
  const settings=$('settings');
  const composer=document.createElement('div');
  composer.className='composer-box';
- composer.innerHTML='<div class="section-title">QUICK QUESTION COMPOSER</div><textarea id="hostComposer" class="field" placeholder="Write in Bangla or English…"></textarea><div class="row"><button id="polishPrompt" class="secondary">PREVIEW BOTH LANGUAGES</button><button id="addPromptTruth" class="secondary">ADD TRUTH</button><button id="addPromptDare">ADD DARE</button></div><div id="promptPreview" class="tiny"></div><p class="tiny">Todduo prepares polished English and natural Bangla for every prompt.</p>';
+ composer.innerHTML='<div class="section-title">QUICK QUESTION COMPOSER</div><textarea id="hostComposer" class="field" placeholder="Write in English or Bangla…"></textarea><div class="row"><button id="polishPrompt" class="secondary">PREVIEW BOTH LANGUAGES</button><button id="addPromptTruth" class="secondary">ADD TRUTH</button><button id="addPromptDare">ADD DARE</button></div><div id="promptPreview" class="tiny"></div><p class="tiny">Use English | বাংলা when you want separate English and Bangla text.</p>';
  settings.insertBefore(composer,$('truths'));
 })();
 let lastRoundSignature='',lastRevealSignature='';
@@ -898,11 +932,16 @@ function renderNewGame(old){
  if(phase==='choose_prompt'){
   if(me===active){$('typeNotice').classList.remove('hidden');$('typeNoticeText').textContent='You chose '+state.current_type.toUpperCase()+'. Your partner is picking your challenge.'}
   else{$('pickerPanel').classList.remove('hidden');$('pickerHeading').textContent='Choose a '+state.current_type+' for '+(active==='host'?state.host_name:state.guest_name);
-   const optionSig=JSON.stringify(state.challenge_options||[]);
+   const guestMix=me==='guest'&&active==='host';
+   const shownOptions=guestMix?guestOptionsForHost(state.current_type,state.challenge_options):(state.challenge_options||[]);
+   const optionSig=JSON.stringify(shownOptions);
    if($('options').dataset.signature!==optionSig){
-    $('options').innerHTML=(state.challenge_options||[]).map((o,i)=>'<div class="choice-card"><div class="tag">RECOMMENDATION 0'+(i+1)+'</div><div class="question-sticker">'+promptSticker(o.en,state.current_type)+'</div><div class="question">'+escapeHtml(o.en)+'</div>'+(o.bn?'<div class="translation">'+escapeHtml(o.bn)+'</div>':'')+'<button data-pick="'+i+'">SELECT THIS</button></div>').join('');
+    $('options').innerHTML=shownOptions.map((o,i)=>'<div class="choice-card"><div class="tag">OPTION 0'+(i+1)+'</div><div class="question-sticker">'+promptSticker(o.en,state.current_type)+'</div><div class="question">'+escapeHtml(o.en)+'</div>'+(o.bn?'<div class="translation">'+escapeHtml(o.bn)+'</div>':'')+'<button data-pick="'+i+'">SELECT THIS</button></div>').join('');
     $('options').dataset.signature=optionSig;
-    document.querySelectorAll('#options [data-pick]').forEach(btn=>btn.onclick=()=>selectPrompt(Number(btn.dataset.pick)));
+    document.querySelectorAll('#options [data-pick]').forEach(btn=>btn.onclick=()=>{
+     const index=Number(btn.dataset.pick),chosen=shownOptions[index];
+     if(guestMix)selectCustomChallenge(chosen);else selectPrompt(index);
+    });
    }
    $('hostCustom').classList.toggle('hidden',me!=='host');
   }
@@ -933,6 +972,14 @@ async function choose(type){
  if(working)return;working=true;
  try{await rpc('tod_select_type',{p_code:roomCode,p_token:token,p_type:type});await refresh()}
  catch(e){toast(e.message||'Could not select Truth or Dare.')}
+ finally{working=false;refresh()}
+}
+async function selectCustomChallenge(prompt){
+ if(working)return;working=true;
+ try{
+  await rpc('tod_select_prompt',{p_code:roomCode,p_token:token,p_index:-1,p_custom_en:prompt.en,p_custom_bn:prompt.bn});
+  await refresh();
+ }catch(e){toast(e.message||'Could not send that question.')}
  finally{working=false;refresh()}
 }
 async function selectPrompt(index){
@@ -1083,29 +1130,23 @@ function parseList(id){
  }).filter(x=>x.en);
 }
 async function prepareBilingualPrompt(text,kind='truth'){
- const response=await fetch(SUPABASE_URL+'/functions/v1/prepare-prompt',{
-  method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},
-  body:JSON.stringify({text:String(text||'').trim(),kind,code:roomCode,token})
- });
- const data=await response.json().catch(()=>({}));
- if(!response.ok){
-  if(data.error==='AI_SETUP_REQUIRED')throw new Error('AI setup is not finished yet. Add GEMINI_API_KEY in Supabase Edge Function Secrets.');
-  throw new Error(data.error||'Could not prepare the bilingual prompt.');
- }
- if(!data.en||!data.bn)throw new Error('The bilingual prompt was incomplete. Please try again.');
- return {en:data.en,bn:data.bn};
+ const raw=String(text||'').trim();
+ if(!raw)throw new Error('Write a prompt first.');
+ const split=raw.indexOf('|');
+ if(split>=0)return {en:raw.slice(0,split).trim()||raw.slice(split+1).trim(),bn:raw.slice(split+1).trim()||raw.slice(0,split).trim()};
+ return {en:raw,bn:raw};
 }
 async function addHostPrompt(type){
  const source=$('hostComposer').value.trim();if(!source){toast('Write a prompt first.');return}
  const buttons=[$('addPromptTruth'),$('addPromptDare'),$('polishPrompt')];buttons.forEach(b=>b.disabled=true);
- $('promptPreview').textContent='Preparing natural English and Bangla…';
+ $('promptPreview').textContent='Preparing your question…';
  try{
   const prompt=await prepareBilingualPrompt(source,type);
   const id=type==='truth'?'truths':'dares';
   $(id).value=($(id).value.trim()?$(id).value.trim()+'\n':'')+prompt.en+' | '+prompt.bn;
   $('hostComposer').value='';
   $('promptPreview').textContent='Added in both languages. Press SAVE PRIVATE CHALLENGES to apply.';
-  toast('Bilingual prompt prepared.','success','READY');
+  toast('Question added.','success','READY');
  }catch(e){$('promptPreview').textContent=e.message;toast(e.message,'error','AI PREPARATION FAILED')}
  finally{buttons.forEach(b=>b.disabled=false)}
 }
@@ -1115,14 +1156,14 @@ $('skipBtn').onclick=skipChallenge;$('startBtn').onclick=startGame;
 $('finishTurn').onclick=()=>finish(state?.current_type==='truth'?'truth_answered':'dare_completed');
 $('sendCustomPrompt').onclick=async()=>{
  const source=$('customPrompt').value.trim();if(role!=='host'||!source)return;
- const btn=$('sendCustomPrompt');btn.disabled=true;btn.textContent='PREPARING…';
+ const btn=$('sendCustomPrompt');btn.disabled=true;btn.textContent='SENDING…';
  try{
   const kind=state?.current_type==='dare'?'dare':'truth';
   const prompt=await prepareBilingualPrompt(source,kind);
   await rpc('tod_select_prompt',{p_code:roomCode,p_token:token,p_index:-1,p_custom_en:prompt.en,p_custom_bn:prompt.bn});
   $('customPrompt').value='';await refresh();
  }catch(e){toast(e.message||'Could not prepare custom question.')}
- finally{btn.disabled=false;btn.textContent='PREPARE & SEND'}
+ finally{btn.disabled=false;btn.textContent='SEND QUESTION'}
 };
 $('sendChat').onclick=sendChat;$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}});
 $('chatCamera').onclick=()=>$('chatMediaInput').click();$('chatMediaInput').onchange=e=>{attachChatFile(e.target.files?.[0]);e.target.value=''};$('chatVoice').onclick=toggleChatVoice;
