@@ -904,6 +904,7 @@ async function rpc(n,a){
 function status(t){$('gameStatus').textContent=t}
 function setScreen(name){document.querySelectorAll('.screen').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));}
 function openRoom(c,t,r){roomCode=c;token=t;role=r;chatSeenIds=new Set();chatSeenInitialized=false;resultsShown=false;try{localStorage.setItem(sessionKey(c),JSON.stringify({token:t,role:r}))}catch(e){console.warn('Session storage unavailable',e)}$('home').classList.add('hidden');$('app').classList.remove('hidden');$('roomCodeLabel').textContent=c;$('settingsTab').classList.toggle('hidden',r!=='host');document.querySelectorAll('.env').forEach(b=>b.classList.toggle('hidden',r!=='host'));const inviteUrl=location.origin+location.pathname+'?room='+encodeURIComponent(c);$('inviteLink').value=inviteUrl;setScreen('lobby');refresh();if(poller)clearInterval(poller);poller=setInterval(refresh,750)}
+let refreshing=false;
 async function refresh(){if(!roomCode||working)return;try{state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});$('players').textContent=state.guest_name?state.host_name+' ♥ '+state.guest_name:state.host_name+' · Waiting for partner';renderPlayerPreferences();$('round').textContent=state.round_no;$('turn').textContent=state.ready?(state.is_my_turn?'IT IS YOUR TURN ♥':'WAITING FOR '+(state.current_turn==='host'?state.host_name:state.guest_name).toUpperCase()):'WAITING FOR YOUR PARTNER';$('lobbyTurn').textContent=state.ready?(state.host_preferences_set&&state.guest_preferences_set?'Both players are ready. Either player can flip the coin.':'Both players are here. Choose and save your own game style first.'):'Share your invite link to bring your partner in.';$('startBtn').classList.toggle('hidden',!!state.game_started);$('startBtn').textContent='কয়েন ফ্লিপ করো';$('startBtn').disabled=!(state.ready&&state.host_preferences_set&&state.guest_preferences_set);$('envLabel').textContent='Environment: '+state.environment;$('answer').classList.toggle('hidden',state.current_type!=='truth');$('pickRow').classList.toggle('hidden',!state.ready||!state.is_my_turn||!!state.current_prompt);$('promptCard').classList.toggle('hidden',!state.current_prompt);if(state.current_prompt){$('kind').textContent=state.current_type.toUpperCase();$('question').textContent=state.current_prompt;$('questionBn').textContent=state.current_prompt_bn||'';$('completeBtn').textContent=state.current_type==='truth'?'ANSWERED':'DARE COMPLETED';}renderScores();if(state.current_prompt&&$('game').classList.contains('hidden'))setScreen('game');}catch(e){status(e.message||'Connection issue.');}}
 function renderScores(){if(!state)return;const s=state.scores||{},h=s.host||{},g=s.guest||{};const players=[{name:state.host_name,data:h},{name:state.guest_name||'Partner',data:g}];$('scoreGrid').innerHTML=players.map(p=>'<div class="score"><div class="tiny">'+escapeHtml(p.name)+'</div><small>TRUTH ANSWERS</small><strong>'+p.data.truth+'</strong><small>DARES COMPLETED / ACCEPTED</small><strong>'+p.data.completed+' / '+p.data.accepted+'</strong><small>SKIPPED</small><strong>'+p.data.skips+'</strong></div>').join('')}
 
@@ -1040,7 +1041,8 @@ if(!$('lobbyNote')){const note=document.createElement('p');note.id='lobbyNote';n
 })();
 let lastRoundSignature='',lastRevealSignature='',lastReactionSignature='',partnerReactionTimer=null;
 async function refresh(){
- if(!roomCode)return;
+ if(!roomCode||refreshing)return;
+ refreshing=true;
  try{const old=state;state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});
  $('players').textContent=state.guest_name?state.host_name+' ♥ '+state.guest_name:state.host_name+' · Waiting for partner';
  $('round').textContent=state.round_no;$('envLabel').textContent='Environment: '+state.environment;
@@ -1051,7 +1053,7 @@ async function refresh(){
  $('roomSharePanel').classList.toggle('hidden',!!state.game_started);$('nav').classList.toggle('hidden',!!state.game_started);
  renderScores();renderChat();
  if(state.game_started){if(!resultsShown&&$('game').classList.contains('hidden'))setScreen('game');renderNewGame(old)}else if(!old)setScreen('lobby');
- }catch(e){$('gameStatus').textContent=e.message||'Connection issue.'}
+ }catch(e){$('gameStatus').textContent=e.message||'Connection issue.'}finally{refreshing=false}
 }
 let evidenceCacheId='',evidenceCacheData='',evidenceLoadPending='';
 async function loadEvidence(id){if(!id||id===evidenceCacheId||id===evidenceLoadPending)return;evidenceLoadPending=id;try{const r=await rpc('tod_get_evidence',{p_code:roomCode,p_token:token});if(r?.evidence_id===id){evidenceCacheId=id;evidenceCacheData=r.evidence_data||'';if(state?.evidence_id===id)renderNewGame(state)}}catch(e){toast(e.message||'Could not load dare proof.')}finally{evidenceLoadPending=''}}
