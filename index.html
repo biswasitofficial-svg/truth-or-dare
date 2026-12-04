@@ -724,7 +724,7 @@ button.soft,.nav button.active{background:linear-gradient(110deg,#b52b56,#751936
 #game .player-chip{flex:1 1 0;min-width:0;gap:7px;padding:4px 3px!important}
 #game #hostPlayer{justify-content:flex-start;text-align:left}
 #game #guestPlayer{justify-content:flex-end;text-align:right}
-#game #guestPlayer .player-meta{align-items:flex-end}
+#game #guestPlayer .player-meta{align-items:flex-end}#game .player-chip{cursor:pointer;-webkit-tap-highlight-color:transparent}#game .player-chip:active{transform:scale(.97)}
 #game .round-pill{flex:0 0 auto;order:0;font-size:8px;padding:6px 8px}
 #game .player-avatar{width:32px;height:32px;flex-basis:32px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(145deg,#ff536f,#8d2347);border:1px solid #ff9aaa;box-shadow:0 3px 10px #ff365333}
 #game .player-two-icon{background:linear-gradient(145deg,#b65b91,#57214f);border-color:#df9ac5}
@@ -1037,9 +1037,7 @@ button:disabled{filter:saturate(.55);box-shadow:none!important}
 #game .evidence-actions .tiny{flex:1 1 130px;text-align:left}
 #game .evidence-actions button{width:auto;min-height:36px;margin:0;padding:8px 12px;font-size:9px}
 #game #recordStatus{min-height:18px;line-height:1.45}
-.sound-toggle{position:fixed!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;z-index:1500!important;width:auto!important;min-width:92px!important;min-height:36px!important;margin:0!important;padding:8px 12px!important;border-radius:99px!important;font-size:9px!important;letter-spacing:.6px!important;opacity:.92}
-.sound-toggle[aria-pressed=true]{background:linear-gradient(110deg,#793047,#4c1d31)!important;border-color:#ff9bb5!important}
-@media(max-width:380px){.sound-toggle{right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;min-width:82px!important;font-size:8px!important}}
+
 
 </style>
 </head>
@@ -1568,7 +1566,7 @@ $('addPromptTruth').onclick=()=>addHostPrompt('truth');$('addPromptDare').onclic
 const incoming=(new URLSearchParams(location.search).get('room')||'').toUpperCase();if(incoming){$('createRoomPanel').classList.add('hidden');$('roomCodeInput').value=incoming;try{const saved=localStorage.getItem(sessionKey(incoming));if(saved){const x=JSON.parse(saved);openRoom(incoming,x.token,x.role)}}catch(e){toast('Saved session could not be restored. Join the room again.','error','SESSION ERROR')}}
 
 /* Original Todduo ambient soundscape — generated locally with Web Audio */
-let todAudioCtx=null,todMusicNodes=[],todMusicTimer=null,todSoundOn=false,todChordIndex=0;
+let todAudioCtx=null,todMusicNodes=[],todMusicTimer=null,todSoundOn=true,todSfxOn=true,todChordIndex=0;
 function todAudio(){if(!todAudioCtx)todAudioCtx=new (window.AudioContext||window.webkitAudioContext)();if(todAudioCtx.state==='suspended')todAudioCtx.resume();return todAudioCtx}
 function todStopMusic(){if(todMusicTimer){clearInterval(todMusicTimer);todMusicTimer=null}todMusicNodes.forEach(n=>{try{n.stop?.()}catch(e){}});todMusicNodes=[]}
 function todPlayChord(){
@@ -1584,11 +1582,18 @@ function todSfx(kind='tap'){
  notes.forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,now+i*.075);g.gain.setValueAtTime(.0001,now+i*.075);g.gain.exponentialRampToValueAtTime(.045,now+i*.075+.018);g.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.24);o.connect(g);g.connect(ctx.destination);o.start(now+i*.075);o.stop(now+i*.075+.26)});
 }
 function initTodduoAudio(){
- if($('soundToggle'))return;
- const b=document.createElement('button');b.id='soundToggle';b.type='button';b.className='sound-toggle secondary';b.textContent='♫ SOUND OFF';b.setAttribute('aria-pressed','false');document.body.appendChild(b);
- b.onclick=()=>{todSoundOn=!todSoundOn;b.textContent=todSoundOn?'♫ SOUND ON':'♫ SOUND OFF';b.setAttribute('aria-pressed',String(todSoundOn));if(todSoundOn){todStartMusic();todSfx('success')}else todStopMusic()};
- document.addEventListener('click',e=>{if(!todSoundOn||e.target.closest('#soundToggle,video,audio,input,textarea'))return;if(e.target.closest('button'))todSfx('tap')},true);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)todStopMusic();else if(todSoundOn)todStartMusic()});
+ try{todSoundOn=localStorage.getItem('todduo_sound')!=='off';todSfxOn=localStorage.getItem('todduo_sfx')!=='off'}catch(e){todSoundOn=true;todSfxOn=true}
+ const panel=document.createElement('div');panel.id='audioSettings';panel.className='hidden';panel.innerHTML='<div class="audio-settings-backdrop"></div><div class="audio-settings-card"><button type="button" class="audio-settings-close" aria-label="Close settings">×</button><div class="tag">YOUR SETTINGS</div><h2>Sound & Music</h2><p class="tiny">Set the mood while you play.</p><label class="audio-setting-row"><span><b>Background music</b><small>Soft romantic ambient music</small></span><input id="musicSetting" type="checkbox"></label><label class="audio-setting-row"><span><b>Sound effects</b><small>Buttons and game interactions</small></span><input id="sfxSetting" type="checkbox"></label></div>';
+ document.body.appendChild(panel);
+ const style=document.createElement('style');style.textContent='#audioSettings{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:20px}#audioSettings.hidden{display:none}.audio-settings-backdrop{position:absolute;inset:0;background:#08050bd9;backdrop-filter:blur(8px)}.audio-settings-card{position:relative;width:min(100%,360px);padding:22px;border:1px solid #754052;border-radius:20px;background:linear-gradient(145deg,#21131c,#100b10);color:#fff;box-shadow:0 20px 60px #0009}.audio-settings-card h2{margin:8px 0}.audio-settings-close{position:absolute;right:12px;top:10px;background:transparent;border:0;color:#fff;font-size:26px}.audio-setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid #ffffff18}.audio-setting-row span{display:grid;gap:4px}.audio-setting-row small{color:#c6aeb8;font-size:11px}.audio-setting-row input{width:22px;height:22px;accent-color:#e83c64}';document.head.appendChild(style);
+ const open=()=>{panel.classList.remove('hidden');$('musicSetting').checked=todSoundOn;$('sfxSetting').checked=todSfxOn};
+ panel.querySelector('.audio-settings-close').onclick=()=>panel.classList.add('hidden');panel.querySelector('.audio-settings-backdrop').onclick=()=>panel.classList.add('hidden');
+ $('musicSetting').onchange=e=>{todSoundOn=e.target.checked;try{localStorage.setItem('todduo_sound',todSoundOn?'on':'off')}catch(_){}if(todSoundOn)todStartMusic();else todStopMusic()};
+ $('sfxSetting').onchange=e=>{todSfxOn=e.target.checked;try{localStorage.setItem('todduo_sfx',todSfxOn?'on':'off')}catch(_){}};
+ document.addEventListener('click',e=>{if(e.target.closest('#hostPlayer,#guestPlayer')){open();return}if(!todSoundOn||e.target.closest('#audioSettings,video,audio,input,textarea'))return;if(e.target.closest('button'))todSfx('tap')},true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)todStopMusic();else if(todSoundOn&&todAudioCtx?.state==='running')todStartMusic()});
+ const unlock=()=>{if(todSoundOn)todStartMusic();document.removeEventListener('pointerdown',unlock);document.removeEventListener('keydown',unlock)};
+ document.addEventListener('pointerdown',unlock,{once:true});document.addEventListener('keydown',unlock,{once:true});
 }
 initTodduoAudio();
 
