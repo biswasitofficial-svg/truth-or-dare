@@ -1577,7 +1577,7 @@ function todPlayChord(){
 }
 function todStartMusic(){const ctx=todAudio();todStopMusic();todChordIndex=0;todPlayChord();todMusicTimer=setInterval(todPlayChord,7000)}
 function todSfx(kind='tap'){
- if(!todSoundOn)return;const ctx=todAudio(),now=ctx.currentTime;
+ if(!todSfxOn)return;const ctx=todAudio(),now=ctx.currentTime;
  const notes=kind==='send'?[660,880]:kind==='success'?[523.25,659.25,783.99]:kind==='select'?[440,554.37]:[520];
  notes.forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,now+i*.075);g.gain.setValueAtTime(.0001,now+i*.075);g.gain.exponentialRampToValueAtTime(.045,now+i*.075+.018);g.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.24);o.connect(g);g.connect(ctx.destination);o.start(now+i*.075);o.stop(now+i*.075+.26)});
 }
