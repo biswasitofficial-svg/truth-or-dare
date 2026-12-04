@@ -1252,8 +1252,8 @@ async function refresh(){
  if(state.game_started){if(!resultsShown&&$('game').classList.contains('hidden'))setScreen('game');renderNewGame(old)}else if(!old)setScreen('lobby');
  }catch(e){$('gameStatus').textContent=e.message||'Connection issue.'}finally{refreshing=false}
 }
-let evidenceCacheId='',evidenceCacheData='',evidenceLoadPending='';
-async function loadEvidence(id){if(!id||id===evidenceCacheId||id===evidenceLoadPending)return;evidenceLoadPending=id;try{const r=await rpc('tod_get_evidence',{p_code:roomCode,p_token:token});if(r?.evidence_id===id){evidenceCacheId=id;evidenceCacheData=r.evidence_data||'';if(state?.evidence_id===id)renderNewGame(state)}}catch(e){toast(e.message||'Could not load dare proof.')}finally{evidenceLoadPending=''}}
+let evidenceCacheId='',evidenceCacheData='',evidenceCacheMime='',evidenceLoadPending='';
+async function loadEvidence(id){if(!id||id===evidenceCacheId||id===evidenceLoadPending)return;evidenceLoadPending=id;try{const r=await rpc('tod_get_evidence',{p_code:roomCode,p_token:token});if(r?.evidence_id===id){evidenceCacheId=id;evidenceCacheData=r.evidence_data||'';evidenceCacheMime=r.evidence_mime||'';if(state?.evidence_id===id)renderNewGame(state)}}catch(e){toast(e.message||'Could not load dare proof.')}finally{evidenceLoadPending=''}}
 function renderNewGame(old){
  const me=state.role,active=state.current_turn,phase=state.phase;
  
@@ -1322,10 +1322,10 @@ function renderNewGame(old){
   $('answer').placeholder=state.current_type==='truth'?'তোমার উত্তর লেখো…':'ইচ্ছা হলে কিছু লিখতে পারো…';
   $('answerHint').textContent=state.current_type==='truth'?'এই উত্তরটা শুধু তোমরা দুজন দেখতে পাবে।':'ডেয়ার শেষ হলে জানিয়ে দিও। চাইলে ভিডিও বা ভয়েসও পাঠাতে পারো।';
   if(state.evidence_id&&state.evidence_id!==evidenceCacheId)loadEvidence(state.evidence_id);
-  if(!state.evidence_id){evidenceCacheId='';evidenceCacheData='';$('evidenceShared').classList.add('hidden');$('evidenceShared').dataset.renderedId=''}
+  if(!state.evidence_id){evidenceCacheId='';evidenceCacheData='';evidenceCacheMime='';$('evidenceShared').classList.add('hidden');$('evidenceShared').dataset.renderedId=''}
   if(state.evidence_id&&evidenceCacheId===state.evidence_id&&evidenceCacheData&&$('evidenceShared').dataset.renderedId!==String(state.evidence_id)){
    const ev=$('evidenceShared');ev.classList.remove('hidden');ev.dataset.renderedId=String(state.evidence_id);
-   const safeMime=String(state.evidence_mime|| (state.evidence_kind==='video'?'video/webm':'audio/webm')).replace(/[^a-z0-9/+.-]/gi,'');
+   const safeMime=String(evidenceCacheMime|| (state.evidence_kind==='video'?'video/webm':'audio/webm')).replace(/[^a-z0-9/+.-]/gi,'');
    ev.innerHTML='<div class="tag">SHARED '+String(state.evidence_kind||'').toUpperCase()+' PROOF</div>'+(state.evidence_kind==='video'?'<video controls playsinline webkit-playsinline preload="metadata" controlsList="nodownload" src="'+evidenceCacheData+'" type="'+safeMime+'"></video><div class="evidence-actions"><span class="tiny">ভিডিও ঠিকমতো না চললে আবার রেকর্ড করতে পারো।</span><button type="button" class="secondary" id="evidenceRetake">RECORD AGAIN</button></div>':'<audio controls preload="metadata" src="'+evidenceCacheData+'"></audio>');
    const player=ev.querySelector('video');if(player){player.addEventListener('error',()=>{const note=ev.querySelector('.evidence-playback-error');if(!note){const n=document.createElement('p');n.className='tiny evidence-playback-error';n.textContent='এই ভিডিওটি এই ব্রাউজারে চলছে না। অন্য ফরম্যাটে আবার রেকর্ড করে পাঠাও।';player.after(n)}})}
    const again=$('evidenceRetake');if(again)again.onclick=()=>{ev.classList.add('hidden');ev.dataset.renderedId='';$('evidenceTools').classList.remove('hidden');$('recordStatus').textContent='নতুন ভিডিও রেকর্ড করলে আগের ভিডিওটি বদলে যাবে।';$('recordVideo').textContent='RECORD AGAIN'};
