@@ -1030,6 +1030,17 @@ button.secondary,.nav button,.style-option,.interest-options button,.env{
 button:disabled{filter:saturate(.55);box-shadow:none!important}
 @media(prefers-reduced-motion:reduce){.panel,button{transition:none!important}}
 
+
+/* Media playback stability, retake controls and sound toggle */
+#game .chat-msg video,#game .evidence-shared video{display:block;width:100%;max-width:100%;height:auto;max-height:260px;aspect-ratio:16/9;object-fit:contain;background:#080609;border:1px solid rgba(255,142,170,.22);border-radius:13px}
+#game .evidence-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;flex-wrap:wrap}
+#game .evidence-actions .tiny{flex:1 1 130px;text-align:left}
+#game .evidence-actions button{width:auto;min-height:36px;margin:0;padding:8px 12px;font-size:9px}
+#game #recordStatus{min-height:18px;line-height:1.45}
+.sound-toggle{position:fixed!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;z-index:1500!important;width:auto!important;min-width:92px!important;min-height:36px!important;margin:0!important;padding:8px 12px!important;border-radius:99px!important;font-size:9px!important;letter-spacing:.6px!important;opacity:.92}
+.sound-toggle[aria-pressed=true]{background:linear-gradient(110deg,#793047,#4c1d31)!important;border-color:#ff9bb5!important}
+@media(max-width:380px){.sound-toggle{right:8px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;min-width:82px!important;font-size:8px!important}}
+
 </style>
 </head>
 <body><div id="toastStack" class="toast-stack" aria-live="assertive" aria-atomic="false"></div><main>
@@ -1091,7 +1102,7 @@ function status(t){$('gameStatus').textContent=t}
 function setScreen(name){document.querySelectorAll('.screen').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));}
 function openRoom(c,t,r){roomCode=c;token=t;role=r;chatSeenIds=new Set();chatSeenInitialized=false;resultsShown=false;try{localStorage.setItem(sessionKey(c),JSON.stringify({token:t,role:r}))}catch(e){console.warn('Session storage unavailable',e)}$('home').classList.add('hidden');$('app').classList.remove('hidden');$('roomCodeLabel').textContent=c;$('settingsTab').classList.toggle('hidden',r!=='host');document.querySelectorAll('.env').forEach(b=>b.classList.toggle('hidden',r!=='host'));const inviteUrl=location.origin+location.pathname+'?room='+encodeURIComponent(c);$('inviteLink').value=inviteUrl;setScreen('lobby');refresh();if(poller)clearInterval(poller);poller=setInterval(refresh,750)}
 let refreshing=false;
-async function refresh(){if(!roomCode||working)return;try{state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});$('players').textContent=state.guest_name?state.host_name+' ♥ '+state.guest_name:state.host_name+' · Waiting for partner';renderPlayerPreferences();$('round').textContent=state.round_no;$('turn').textContent=state.ready?(state.is_my_turn?'IT IS YOUR TURN ♥':'WAITING FOR '+(state.current_turn==='host'?state.host_name:state.guest_name).toUpperCase()):'WAITING FOR YOUR PARTNER';$('lobbyTurn').textContent=state.ready?(state.host_preferences_set&&state.guest_preferences_set?'Both players are ready. Either player can flip the coin.':'Both players are here. Choose and save your own game style first.'):'Share your invite link to bring your partner in.';$('startBtn').classList.toggle('hidden',!!state.game_started);$('startBtn').textContent='কয়েন ফ্লিপ করো';$('startBtn').disabled=!(state.ready&&state.host_preferences_set&&state.guest_preferences_set);$('envLabel').textContent='Environment: '+state.environment;$('answer').classList.toggle('hidden',state.current_type!=='truth');$('pickRow').classList.toggle('hidden',!state.ready||!state.is_my_turn||!!state.current_prompt);$('promptCard').classList.toggle('hidden',!state.current_prompt);if(state.current_prompt){$('kind').textContent=state.current_type.toUpperCase();$('question').textContent=state.current_prompt;$('questionBn').textContent=state.current_prompt_bn||'';$('completeBtn').textContent=state.current_type==='truth'?'ANSWERED':'DARE COMPLETED';}renderScores();if(state.current_prompt&&$('game').classList.contains('hidden'))setScreen('game');}catch(e){status(e.message||'Connection issue.');}}
+async function refresh(){if(!roomCode||working)return;try{state=await rpc('tod_get_room',{p_code:roomCode,p_token:token});$('players').textContent=state.guest_name?state.host_name+' ♥ '+state.guest_name:state.host_name+' · Waiting for partner';renderPlayerPreferences();$('round').textContent=state.round_no;$('turn').textContent=state.ready?(state.is_my_turn?'IT IS YOUR TURN ♥':'WAITING FOR '+(state.current_turn==='host'?state.host_name:state.guest_name).toUpperCase()):'WAITING FOR YOUR PARTNER';$('lobbyTurn').textContent=state.ready?(state.host_preferences_set&&state.guest_preferences_set?'Both players are ready. Either player can flip the coin.':'Both players are here. Choose and save your own game style first.'):'Share your invite link to bring your partner in.';$('startBtn').classList.toggle('hidden',!!state.game_started);$('startBtn').textContent='কয়েন ঘোরাও';$('startBtn').disabled=!(state.ready&&state.host_preferences_set&&state.guest_preferences_set);$('envLabel').textContent='Environment: '+state.environment;$('answer').classList.toggle('hidden',state.current_type!=='truth');$('pickRow').classList.toggle('hidden',!state.ready||!state.is_my_turn||!!state.current_prompt);$('promptCard').classList.toggle('hidden',!state.current_prompt);if(state.current_prompt){$('kind').textContent=state.current_type.toUpperCase();$('question').textContent=state.current_prompt;$('questionBn').textContent=state.current_prompt_bn||'';$('completeBtn').textContent=state.current_type==='truth'?'ANSWERED':'DARE COMPLETED';}renderScores();if(state.current_prompt&&$('game').classList.contains('hidden'))setScreen('game');}catch(e){status(e.message||'Connection issue.');}}
 function renderScores(){if(!state)return;const s=state.scores||{},h=s.host||{},g=s.guest||{};const players=[{name:state.host_name,data:h},{name:state.guest_name||'Partner',data:g}];$('scoreGrid').innerHTML=players.map(p=>'<div class="score"><div class="tiny">'+escapeHtml(p.name)+'</div><small>TRUTH ANSWERS</small><strong>'+p.data.truth+'</strong><small>DARES COMPLETED / ACCEPTED</small><strong>'+p.data.completed+' / '+p.data.accepted+'</strong><small>SKIPPED</small><strong>'+p.data.skips+'</strong></div>').join('')}
 
 let selectedPlayerStyle='friendly';
@@ -1305,12 +1316,20 @@ function renderNewGame(old){
   }
   const revealContinue=$('submittedNote').querySelector('[data-continue-reveal]');if(revealContinue)revealContinue.remove();
   if(submitted&&!mine&&!$('submittedNote').querySelector('.reaction-row')){$('submittedNote').insertAdjacentHTML('beforeend','<div class="reaction-row"><button type="button" data-react="👎" aria-label="Dislike">👎</button><button type="button" data-react="👍" aria-label="Like">👍</button><button type="button" data-react="❤️" aria-label="Love">❤️</button></div>');$('submittedNote').querySelectorAll('[data-react]').forEach(btn=>btn.onclick=()=>sendReactionAndContinue(btn.dataset.react));}
-  $('evidenceTools').classList.toggle('hidden',!mine||state.current_type!=='dare'||submitted);$('finishTurn').classList.add('hidden');$('skipBtn').classList.toggle('hidden',!mine||submitted);
+  $('evidenceTools').classList.toggle('hidden',!mine||state.current_type!=='dare');
+  if(state.evidence_id&&mine&&state.current_type==='dare'){$('recordVideo').textContent='RECORD AGAIN';$('recordAudio').textContent='RECORD AGAIN'}$('finishTurn').classList.add('hidden');$('skipBtn').classList.toggle('hidden',!mine||submitted);
   $('completeBtn').textContent=state.current_type==='truth'?'উত্তর পাঠাও':'ডেয়ার শেষ';
-  $('answer').placeholder=state.current_type==='truth'?'এখানে উত্তর লেখো…':'চাইলে কিছু লিখতে পারো…';
-  $('answerHint').textContent=state.current_type==='truth'?'এই উত্তর শুধু তোমরা দুজনই দেখতে পাবে।':'ডেয়ার শেষ হলে জানিয়ে দাও। চাইলে প্রমাণও দিতে পারো।';
-  if(state.evidence_id&&state.evidence_id!==evidenceCacheId)loadEvidence(state.evidence_id);if(!state.evidence_id){evidenceCacheId='';evidenceCacheData=''}
-  if(state.evidence_id&&evidenceCacheId===state.evidence_id&&evidenceCacheData){$('evidenceShared').classList.remove('hidden');$('evidenceShared').innerHTML='<div class="tag">SHARED '+String(state.evidence_kind||'').toUpperCase()+' PROOF</div>'+(state.evidence_kind==='video'?'<video controls playsinline src="'+evidenceCacheData+'"></video>':'<audio controls src="'+evidenceCacheData+'"></audio>')}else $('evidenceShared').classList.add('hidden');
+  $('answer').placeholder=state.current_type==='truth'?'তোমার উত্তর লেখো…':'ইচ্ছা হলে কিছু লিখতে পারো…';
+  $('answerHint').textContent=state.current_type==='truth'?'এই উত্তরটা শুধু তোমরা দুজন দেখতে পাবে।':'ডেয়ার শেষ হলে জানিয়ে দিও। চাইলে ভিডিও বা ভয়েসও পাঠাতে পারো।';
+  if(state.evidence_id&&state.evidence_id!==evidenceCacheId)loadEvidence(state.evidence_id);
+  if(!state.evidence_id){evidenceCacheId='';evidenceCacheData='';$('evidenceShared').classList.add('hidden');$('evidenceShared').dataset.renderedId=''}
+  if(state.evidence_id&&evidenceCacheId===state.evidence_id&&evidenceCacheData&&$('evidenceShared').dataset.renderedId!==String(state.evidence_id)){
+   const ev=$('evidenceShared');ev.classList.remove('hidden');ev.dataset.renderedId=String(state.evidence_id);
+   const safeMime=String(state.evidence_mime|| (state.evidence_kind==='video'?'video/webm':'audio/webm')).replace(/[^a-z0-9/+.-]/gi,'');
+   ev.innerHTML='<div class="tag">SHARED '+String(state.evidence_kind||'').toUpperCase()+' PROOF</div>'+(state.evidence_kind==='video'?'<video controls playsinline webkit-playsinline preload="metadata" controlsList="nodownload" src="'+evidenceCacheData+'" type="'+safeMime+'"></video><div class="evidence-actions"><span class="tiny">ভিডিও ঠিকমতো না চললে আবার রেকর্ড করতে পারো।</span><button type="button" class="secondary" id="evidenceRetake">RECORD AGAIN</button></div>':'<audio controls preload="metadata" src="'+evidenceCacheData+'"></audio>');
+   const player=ev.querySelector('video');if(player){player.addEventListener('error',()=>{const note=ev.querySelector('.evidence-playback-error');if(!note){const n=document.createElement('p');n.className='tiny evidence-playback-error';n.textContent='এই ভিডিওটি এই ব্রাউজারে চলছে না। অন্য ফরম্যাটে আবার রেকর্ড করে পাঠাও।';player.after(n)}})}
+   const again=$('evidenceRetake');if(again)again.onclick=()=>{ev.classList.add('hidden');ev.dataset.renderedId='';$('evidenceTools').classList.remove('hidden');$('recordStatus').textContent='নতুন ভিডিও রেকর্ড করলে আগের ভিডিওটি বদলে যাবে।';$('recordVideo').textContent='RECORD AGAIN'};
+  }
   if(!mine&&!submitted){$('waitingPanel').classList.remove('hidden');$('waitingTitle').textContent='Your partner is answering';$('waitingText').textContent='Their answer will appear here as soon as they submit it.'}
   $('chatBox').classList.toggle('chat-active',phase==='answering');
  }
@@ -1362,8 +1381,10 @@ async function submitAnswer(){if(working)return;const type=state?.current_type;l
 let chatAttachmentCache={},chatAttachmentPending={},lastChatSignature='';
 let chatSeenIds=new Set(),chatNewIds=new Set(),chatSeenInitialized=false,resultsShown=false;
 async function sendChatAttachment(data,mime,kind,body=''){
- try{await rpc('tod_send_message',{p_code:roomCode,p_token:token,p_body:body,p_attachment_data:data,p_attachment_mime:mime,p_attachment_kind:kind});await refresh();toast('Attachment sent.','success')}
+ const send=$('sendChat');if(send)send.disabled=true;
+ try{await rpc('tod_send_message',{p_code:roomCode,p_token:token,p_body:body,p_attachment_data:data,p_attachment_mime:mime,p_attachment_kind:kind});await refresh()}
  catch(e){toast(e.message||'Attachment could not be sent.')}
+ finally{if(send)send.disabled=false}
 }
 async function sendChat(){const input=$('chatInput'),body=input.value.trim();if(!body)return;try{await rpc('tod_send_message',{p_code:roomCode,p_token:token,p_body:body,p_attachment_data:null,p_attachment_mime:null,p_attachment_kind:null});input.value='';await refresh()}catch(e){toast(e.message||'Message could not be sent.')}}
 async function loadChatAttachment(id){if(!id||chatAttachmentCache[id]||chatAttachmentPending[id])return;chatAttachmentPending[id]=true;try{const r=await rpc('tod_get_chat_attachment',{p_code:roomCode,p_token:token,p_message_id:Number(id)});if(r?.attachment_data)chatAttachmentCache[id]=r;lastChatSignature='';renderChat()}catch(e){toast(e.message||'Could not load chat attachment.')}finally{delete chatAttachmentPending[id]}}
@@ -1386,7 +1407,7 @@ function renderChat(){
   const who=m.sender_role===role?'You':m.sender_role==='host'?state.host_name:state.guest_name;
   const media=chatAttachmentCache[m.id];
   let attach='';
-  if(m.attachment_id&&media){const src=media.attachment_data;attach=media.attachment_kind==='image'?'<img alt="Shared photo" src="'+src+'">':media.attachment_kind==='video'?'<video controls playsinline preload="metadata" src="'+src+'"></video>':'<audio controls preload="metadata" src="'+src+'"></audio>'}
+  if(m.attachment_id&&media){const src=media.attachment_data;attach=media.attachment_kind==='image'?'<img alt="Shared photo" src="'+src+'">':media.attachment_kind==='video'?'<video controls playsinline webkit-playsinline preload="metadata" controlsList="nodownload" src="'+src+'" type="'+String(media.attachment_mime||'video/webm').replace(/[^a-z0-9/+.-]/gi,'')+'"></video>':'<audio controls preload="metadata" src="'+src+'"></audio>'}
   else if(m.attachment_id){attach='<span class="attachment-loading">Loading attachment…</span>';loadChatAttachment(m.id)}
   return '<div class="chat-msg '+(m.sender_role===role?'mine':'')+(chatNewIds.has(String(m.id))?' is-new':'')+'"><b class="chat-sender">'+escapeHtml(who)+'</b>'+(m.body?'<div class="chat-body">'+escapeHtml(m.body)+'</div>':'')+attach+'</div>';
  }).join(''):'<div class="chat-empty"><span class="chat-empty-mark">✦</span><b>Your private space</b><span>Say something sweet, share a photo or send a voice note.</span></div>';
@@ -1474,7 +1495,7 @@ async function startGame(){
  if(!state?.ready){toast('Waiting for your partner to join.');return}
  if(!state.host_preferences_set||!state.guest_preferences_set){toast('Both players must save their own preferences first.');return}
  working=true;const btn=$('startBtn'),coin=$('gameCoin'),face=$('coinFace');
- btn.disabled=true;btn.textContent='ফ্লিপ হচ্ছে…';$('coinResult').textContent='';$('coinCaption').textContent='দেখি, আগে কার পালা আসে';
+ btn.disabled=true;btn.textContent='কয়েন ঘুরছে…';$('coinResult').textContent='';$('coinCaption').textContent='দেখি, আগে কার পালা পড়ে!';
  coin.classList.remove('flipping');void coin.offsetWidth;coin.classList.add('flipping');
  try{
   const result=await rpc('tod_start_game',{p_code:roomCode,p_token:token});
@@ -1485,7 +1506,7 @@ async function startGame(){
   await new Promise(resolve=>setTimeout(resolve,650));
   setScreen('game');await refresh();
  }catch(e){$('coinCaption').textContent='Flip to decide who goes first';toast(e.message||'Could not start the game.')}
- finally{working=false;btn.disabled=false;btn.textContent='কয়েন ফ্লিপ করো'}
+ finally{working=false;btn.disabled=false;btn.textContent='কয়েন ঘোরাও'}
 }
 function parseList(id){
  return $(id).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{
@@ -1545,4 +1566,30 @@ $('polishPrompt').onclick=async()=>{
 $('addPromptTruth').onclick=()=>addHostPrompt('truth');$('addPromptDare').onclick=()=>addHostPrompt('dare');
 
 const incoming=(new URLSearchParams(location.search).get('room')||'').toUpperCase();if(incoming){$('createRoomPanel').classList.add('hidden');$('roomCodeInput').value=incoming;try{const saved=localStorage.getItem(sessionKey(incoming));if(saved){const x=JSON.parse(saved);openRoom(incoming,x.token,x.role)}}catch(e){toast('Saved session could not be restored. Join the room again.','error','SESSION ERROR')}}
+
+/* Original Todduo ambient soundscape — generated locally with Web Audio */
+let todAudioCtx=null,todMusicNodes=[],todMusicTimer=null,todSoundOn=false,todChordIndex=0;
+function todAudio(){if(!todAudioCtx)todAudioCtx=new (window.AudioContext||window.webkitAudioContext)();if(todAudioCtx.state==='suspended')todAudioCtx.resume();return todAudioCtx}
+function todStopMusic(){if(todMusicTimer){clearInterval(todMusicTimer);todMusicTimer=null}todMusicNodes.forEach(n=>{try{n.stop?.()}catch(e){}});todMusicNodes=[]}
+function todPlayChord(){
+ if(!todAudioCtx||!todSoundOn)return;
+ const ctx=todAudioCtx,now=ctx.currentTime,chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+ const chord=chords[todChordIndex++%chords.length];
+ chord.forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();osc.type='sine';osc.frequency.value=hz/2;filter.type='lowpass';filter.frequency.value=520;gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(i===0?.018:.012,now+1.8);gain.gain.setTargetAtTime(.0001,now+5.2,1.2);osc.connect(filter);filter.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+9);todMusicNodes.push(osc)});
+}
+function todStartMusic(){const ctx=todAudio();todStopMusic();todChordIndex=0;todPlayChord();todMusicTimer=setInterval(todPlayChord,7000)}
+function todSfx(kind='tap'){
+ if(!todSoundOn)return;const ctx=todAudio(),now=ctx.currentTime;
+ const notes=kind==='send'?[660,880]:kind==='success'?[523.25,659.25,783.99]:kind==='select'?[440,554.37]:[520];
+ notes.forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,now+i*.075);g.gain.setValueAtTime(.0001,now+i*.075);g.gain.exponentialRampToValueAtTime(.045,now+i*.075+.018);g.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.24);o.connect(g);g.connect(ctx.destination);o.start(now+i*.075);o.stop(now+i*.075+.26)});
+}
+function initTodduoAudio(){
+ if($('soundToggle'))return;
+ const b=document.createElement('button');b.id='soundToggle';b.type='button';b.className='sound-toggle secondary';b.textContent='♫ SOUND OFF';b.setAttribute('aria-pressed','false');document.body.appendChild(b);
+ b.onclick=()=>{todSoundOn=!todSoundOn;b.textContent=todSoundOn?'♫ SOUND ON':'♫ SOUND OFF';b.setAttribute('aria-pressed',String(todSoundOn));if(todSoundOn){todStartMusic();todSfx('success')}else todStopMusic()};
+ document.addEventListener('click',e=>{if(!todSoundOn||e.target.closest('#soundToggle,video,audio,input,textarea'))return;if(e.target.closest('button'))todSfx('tap')},true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)todStopMusic();else if(todSoundOn)todStartMusic()});
+}
+initTodduoAudio();
+
 </script></body></html>
