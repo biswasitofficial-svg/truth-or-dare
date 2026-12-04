@@ -1060,7 +1060,7 @@ button:disabled{filter:saturate(.55);box-shadow:none!important}
  <p class="tiny" id="preferencesStatus">Both players choose separately. Couple mode starts only when both agree.</p>
  <div class="tiny" id="combinedPreferences"></div></div>
  <div class="row"><button class="secondary env" data-env="indoor">INDOOR</button><button class="secondary env" data-env="outdoor">OUTDOOR</button><button class="secondary env" data-env="public">PUBLIC</button></div><p class="tiny" id="envLabel">Indoor</p><div class="divider"></div><div class="turn" id="lobbyTurn">Waiting for your partner…</div><div id="coinStage"><div class="coin" id="gameCoin" aria-label="Coin"><span id="coinFace">?</span></div><div id="coinCaption">Flip to decide who goes first</div><div id="coinResult" aria-live="polite"></div></div><button id="startBtn">FLIP COIN &amp; START</button></section>
- <section id="settings" class="screen panel hidden"><div class="tag">PRIVATE · HOST ONLY</div><h2>Your secret questions</h2><p class="tiny">Only the selected challenge is shared. Your partner will see every prompt in the same app style, with no source label.</p><label class="section-title">TRUTH QUESTIONS</label><textarea id="truths" class="field" placeholder="English question | বাংলা সাবটাইটেল&#10;What was your first impression of me? | আমাকে প্রথম দেখার পর তোমার কী ধারণা হয়েছিল?"></textarea><label class="section-title">DARES</label><textarea id="dares" class="field" placeholder="English dare | বাংলা সাবটাইটেল&#10;Give me your sweetest compliment. | আমাকে তোমার সবচেয়ে সুন্দর প্রশংসাটি করো।"></textarea><button id="saveBtn">SAVE PRIVATE CHALLENGES</button><div class="tiny" id="saveStatus"></div><div class="host-only tiny">Keep each challenge under 10 minutes, comfortable for both, and easy to skip.</div></section>
+ <section id="settings" class="screen panel hidden"><div class="tag">PRIVATE · HOST ONLY</div><h2>Your secret questions</h2><p class="tiny">Only the selected challenge is shared. Your partner will see every prompt in the same app style, with no source label.</p><label class="section-title">TRUTH QUESTIONS</label><textarea id="truths" class="field" placeholder="Write each question in Bangla. One question per line."></textarea><label class="section-title">DARES</label><textarea id="dares" class="field" placeholder="Write each dare in Bangla. One dare per line."></textarea><button id="saveBtn">SAVE PRIVATE CHALLENGES</button><div class="tiny" id="saveStatus"></div><div class="host-only tiny">Keep each challenge under 10 minutes, comfortable for both, and easy to skip.</div></section>
  <section id="game" class="screen hidden">
   <div class="panel center"><span class="pill">ROUND <span id="round">1</span></span><div class="turn" id="turn">Your turn</div><div id="pickRow" class="row"><button id="truthBtn" class="soft">TRUTH</button><button id="dareBtn">DARE</button></div><div id="promptCard" class="hidden"><div class="tag" id="kind"></div><div class="question" id="question">Your question appears here.</div><div class="translation" id="questionBn"></div><textarea id="answer" class="field hidden" placeholder="Your answer (only on this phone)"></textarea><div class="row"><button id="completeBtn">DONE</button><button id="skipBtn" class="secondary">SKIP</button></div><p class="tiny">Your comfort comes first. You can always skip.</p></div><div id="gameStatus" class="status"></div></div>
  </section>
@@ -1233,7 +1233,7 @@ if(!$('lobbyNote')){const note=document.createElement('p');note.id='lobbyNote';n
  const settings=$('settings');
  const composer=document.createElement('div');
  composer.className='composer-box';
- composer.innerHTML='<div class="section-title">QUICK QUESTION COMPOSER</div><textarea id="hostComposer" class="field" placeholder="Write in English or Bangla…"></textarea><div class="row"><button id="polishPrompt" class="secondary">PREVIEW QUESTION</button><button id="addPromptTruth" class="secondary">ADD TRUTH</button><button id="addPromptDare">ADD DARE</button></div><div id="promptPreview" class="tiny"></div><p class="tiny">Use English | বাংলা when you want separate English and Bangla text.</p>';
+ composer.innerHTML='<div class="section-title">QUICK QUESTION COMPOSER</div><textarea id="hostComposer" class="field" placeholder="Write a question in Bangla…"></textarea><div class="row"><button id="polishPrompt" class="secondary">PREVIEW QUESTION</button><button id="addPromptTruth" class="secondary">ADD TRUTH</button><button id="addPromptDare">ADD DARE</button></div><div id="promptPreview" class="tiny"></div><p class="tiny">Write questions naturally in Bangla. One question per line.</p>';
  settings.insertBefore(composer,$('truths'));
 })();
 let lastRoundSignature='',lastRevealSignature='',lastReactionSignature='',partnerReactionTimer=null;
@@ -1281,7 +1281,7 @@ function renderNewGame(old){
    const preview=$('hostPromptPreview'),previewList=$('hostPromptPreviewList');
    const showHostPreview=me==='host'&&active==='host';
    preview.classList.toggle('hidden',!showHostPreview);
-   if(showHostPreview){const visibleOptions=guestOptionsForHost(state.current_type,state.challenge_options);previewList.innerHTML=visibleOptions.map((o,i)=>'<div class="host-preview-item"><small>OPTION 0'+(i+1)+'</small>'+escapeHtml(o.en)+(o.bn?'<br><span>'+escapeHtml(o.bn)+'</span>':'')+'</div>').join('')}
+   if(showHostPreview){const visibleOptions=guestOptionsForHost(state.current_type,state.challenge_options);previewList.innerHTML=visibleOptions.map((o,i)=>'<div class="host-preview-item"><small>OPTION 0'+(i+1)+'</small>'+escapeHtml(o.bn||o.en)+'</div>').join('')}
   }
   else{$('hostPromptPreview').classList.add('hidden');$('pickerPanel').classList.remove('hidden');$('pickerHeading').textContent='Choose a '+state.current_type+' for '+(active==='host'?state.host_name:state.guest_name);
    const guestMix=me==='guest'&&active==='host';
@@ -1305,7 +1305,7 @@ function renderNewGame(old){
   }
  }
  if(phase==='answering'){
-  $('answerPanel').classList.remove('hidden');$('kind').textContent=state.current_type.toUpperCase()+' · '+(state.game_style==='couple'?'COUPLE':'FRIENDLY')+' · '+String(state.daily_pattern||'TODAY').toUpperCase();$('questionSticker').innerHTML=promptSticker(state.current_prompt,state.current_type);$('question').textContent=state.current_prompt||'';$('questionBn').textContent=state.current_prompt_bn||'';
+  $('answerPanel').classList.remove('hidden');$('kind').textContent=state.current_type.toUpperCase()+' · '+(state.game_style==='couple'?'COUPLE':'FRIENDLY')+' · '+String(state.daily_pattern||'TODAY').toUpperCase();$('questionSticker').innerHTML=promptSticker(state.current_prompt,state.current_type);$('question').textContent=state.current_prompt_bn||state.current_prompt||'';$('questionBn').textContent='';$('questionBn').classList.add('hidden');
   const mine=me===active,submitted=!!state.answer_submitted;
   $('answerInputWrap').classList.toggle('hidden',!mine||submitted);$('submittedNote').classList.toggle('hidden',!submitted);
   const revealKey=submitted?String(state.round_no)+'|'+active+'|'+String(state.current_answer||''):'';
@@ -1318,17 +1318,17 @@ function renderNewGame(old){
   if(submitted&&!mine&&!$('submittedNote').querySelector('.reaction-row')){$('submittedNote').insertAdjacentHTML('beforeend','<div class="reaction-row"><button type="button" data-react="👎" aria-label="Dislike">👎</button><button type="button" data-react="👍" aria-label="Like">👍</button><button type="button" data-react="❤️" aria-label="Love">❤️</button></div>');$('submittedNote').querySelectorAll('[data-react]').forEach(btn=>btn.onclick=()=>sendReactionAndContinue(btn.dataset.react));}
   $('evidenceTools').classList.toggle('hidden',!mine||state.current_type!=='dare');
   if(state.evidence_id&&mine&&state.current_type==='dare'){$('recordVideo').textContent='RECORD AGAIN';$('recordAudio').textContent='RECORD AGAIN'}$('finishTurn').classList.add('hidden');$('skipBtn').classList.toggle('hidden',!mine||submitted);
-  $('completeBtn').textContent=state.current_type==='truth'?'উত্তর পাঠাও':'ডেয়ার শেষ';
-  $('answer').placeholder=state.current_type==='truth'?'তোমার উত্তর লেখো…':'ইচ্ছা হলে কিছু লিখতে পারো…';
-  $('answerHint').textContent=state.current_type==='truth'?'এই উত্তরটা শুধু তোমরা দুজন দেখতে পাবে।':'ডেয়ার শেষ হলে জানিয়ে দিও। চাইলে ভিডিও বা ভয়েসও পাঠাতে পারো।';
+  $('completeBtn').textContent=state.current_type==='truth'?'SUBMIT ANSWER':'COMPLETE DARE';
+  $('answer').placeholder=state.current_type==='truth'?'Type your answer…':'Add a note (optional)…';
+  $('answerHint').textContent=state.current_type==='truth'?'Only you and your partner can see this answer.':'When you finish the dare, let your partner know. You can also share a video or voice note.';
   if(state.evidence_id&&state.evidence_id!==evidenceCacheId)loadEvidence(state.evidence_id);
   if(!state.evidence_id){evidenceCacheId='';evidenceCacheData='';evidenceCacheMime='';$('evidenceShared').classList.add('hidden');$('evidenceShared').dataset.renderedId=''}
   if(state.evidence_id&&evidenceCacheId===state.evidence_id&&evidenceCacheData&&$('evidenceShared').dataset.renderedId!==String(state.evidence_id)){
    const ev=$('evidenceShared');ev.classList.remove('hidden');ev.dataset.renderedId=String(state.evidence_id);
    const safeMime=String(evidenceCacheMime|| (state.evidence_kind==='video'?'video/webm':'audio/webm')).replace(/[^a-z0-9/+.-]/gi,'');
    ev.innerHTML='<div class="tag">SHARED '+String(state.evidence_kind||'').toUpperCase()+' PROOF</div>'+(state.evidence_kind==='video'?'<video controls playsinline webkit-playsinline preload="metadata" controlsList="nodownload" src="'+evidenceCacheData+'" type="'+safeMime+'"></video><div class="evidence-actions"><span class="tiny">ভিডিও ঠিকমতো না চললে আবার রেকর্ড করতে পারো।</span><button type="button" class="secondary" id="evidenceRetake">RECORD AGAIN</button></div>':'<audio controls preload="metadata" src="'+evidenceCacheData+'"></audio>');
-   const player=ev.querySelector('video');if(player){player.addEventListener('error',()=>{const note=ev.querySelector('.evidence-playback-error');if(!note){const n=document.createElement('p');n.className='tiny evidence-playback-error';n.textContent='এই ভিডিওটি এই ব্রাউজারে চলছে না। অন্য ফরম্যাটে আবার রেকর্ড করে পাঠাও।';player.after(n)}})}
-   const again=$('evidenceRetake');if(again)again.onclick=()=>{ev.classList.add('hidden');ev.dataset.renderedId='';$('evidenceTools').classList.remove('hidden');$('recordStatus').textContent='নতুন ভিডিও রেকর্ড করলে আগের ভিডিওটি বদলে যাবে।';$('recordVideo').textContent='RECORD AGAIN'};
+   const player=ev.querySelector('video');if(player){player.addEventListener('error',()=>{const note=ev.querySelector('.evidence-playback-error');if(!note){const n=document.createElement('p');n.className='tiny evidence-playback-error';n.textContent='This video is not supported by your browser. Try recording it again.';player.after(n)}})}
+   const again=$('evidenceRetake');if(again)again.onclick=()=>{ev.classList.add('hidden');ev.dataset.renderedId='';$('evidenceTools').classList.remove('hidden');$('recordStatus').textContent='Your new recording will replace the previous one.';$('recordVideo').textContent='RECORD AGAIN'};
   }
   if(!mine&&!submitted){$('waitingPanel').classList.remove('hidden');$('waitingTitle').textContent='Your partner is answering';$('waitingText').textContent='Their answer will appear here as soon as they submit it.'}
   $('chatBox').classList.toggle('chat-active',phase==='answering');
@@ -1495,7 +1495,7 @@ async function startGame(){
  if(!state?.ready){toast('Waiting for your partner to join.');return}
  if(!state.host_preferences_set||!state.guest_preferences_set){toast('Both players must save their own preferences first.');return}
  working=true;const btn=$('startBtn'),coin=$('gameCoin'),face=$('coinFace');
- btn.disabled=true;btn.textContent='কয়েন ঘুরছে…';$('coinResult').textContent='';$('coinCaption').textContent='দেখি, আগে কার পালা পড়ে!';
+ btn.disabled=true;btn.textContent='FLIPPING…';$('coinResult').textContent='';$('coinCaption').textContent='Let’s see who goes first!';
  coin.classList.remove('flipping');void coin.offsetWidth;coin.classList.add('flipping');
  try{
   const result=await rpc('tod_start_game',{p_code:roomCode,p_token:token});
@@ -1506,7 +1506,7 @@ async function startGame(){
   await new Promise(resolve=>setTimeout(resolve,650));
   setScreen('game');await refresh();
  }catch(e){$('coinCaption').textContent='Flip to decide who goes first';toast(e.message||'Could not start the game.')}
- finally{working=false;btn.disabled=false;btn.textContent='কয়েন ঘোরাও'}
+ finally{working=false;btn.disabled=false;btn.textContent='FLIP COIN'}
 }
 function parseList(id){
  return $(id).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{
@@ -1530,7 +1530,7 @@ async function addHostPrompt(type){
   const id=type==='truth'?'truths':'dares';
   $(id).value=($(id).value.trim()?$(id).value.trim()+'\n':'')+prompt.en+' | '+prompt.bn;
   $('hostComposer').value='';
-  $('promptPreview').textContent='Added in both languages. Press SAVE PRIVATE CHALLENGES to apply.';
+  $('promptPreview').textContent='Question added. Press SAVE PRIVATE CHALLENGES to apply.';
   toast('Question added.','success','READY');
  }catch(e){$('promptPreview').textContent=e.message;toast(e.message,'error','QUESTION NOT ADDED')}
  finally{buttons.forEach(b=>b.disabled=false)}
@@ -1559,7 +1559,7 @@ $('saveBtn').onclick=save;
 $('polishPrompt').onclick=async()=>{
  const source=$('hostComposer').value.trim();if(!source){$('promptPreview').textContent='Write something first.';return}
  const btn=$('polishPrompt');btn.disabled=true;btn.textContent='PREVIEWING…';
- try{const p=await prepareBilingualPrompt(source,'truth');$('promptPreview').textContent='EN · '+p.en+'  |  বাংলা · '+p.bn}
+ try{const p=await prepareBilingualPrompt(source,'truth');$('promptPreview').textContent='Bangla question: '+p.bn}
  catch(e){$('promptPreview').textContent=e.message;toast(e.message,'error','PREVIEW FAILED')}
  finally{btn.disabled=false;btn.textContent='PREVIEW QUESTION'}
 };
