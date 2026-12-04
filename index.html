@@ -1565,21 +1565,66 @@ $('addPromptTruth').onclick=()=>addHostPrompt('truth');$('addPromptDare').onclic
 
 const incoming=(new URLSearchParams(location.search).get('room')||'').toUpperCase();if(incoming){$('createRoomPanel').classList.add('hidden');$('roomCodeInput').value=incoming;try{const saved=localStorage.getItem(sessionKey(incoming));if(saved){const x=JSON.parse(saved);openRoom(incoming,x.token,x.role)}}catch(e){toast('Saved session could not be restored. Join the room again.','error','SESSION ERROR')}}
 
-/* Original Todduo ambient soundscape — generated locally with Web Audio */
-let todAudioCtx=null,todMusicNodes=[],todMusicTimer=null,todSoundOn=true,todSfxOn=true,todChordIndex=0;
-function todAudio(){if(!todAudioCtx)todAudioCtx=new (window.AudioContext||window.webkitAudioContext)();if(todAudioCtx.state==='suspended')todAudioCtx.resume();return todAudioCtx}
-function todStopMusic(){if(todMusicTimer){clearInterval(todMusicTimer);todMusicTimer=null}todMusicNodes.forEach(n=>{try{n.stop?.()}catch(e){}});todMusicNodes=[]}
-function todPlayChord(){
- if(!todAudioCtx||!todSoundOn)return;
- const ctx=todAudioCtx,now=ctx.currentTime,chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
- const chord=chords[todChordIndex++%chords.length];
- chord.forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),filter=ctx.createBiquadFilter();osc.type='sine';osc.frequency.value=hz/2;filter.type='lowpass';filter.frequency.value=520;gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(i===0?.018:.012,now+1.8);gain.gain.setTargetAtTime(.0001,now+5.2,1.2);osc.connect(filter);filter.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+9);todMusicNodes.push(osc)});
+/* Todduo music engine — gentle melodic lounge loop, not a sustained oscillator drone */
+let todAudioCtx=null,todMusicTimer=null,todSoundOn=true,todSfxOn=true;
+let todMusicBus=null,todMusicStep=0,todMusicStartedAt=0;
+const todMusicProgression=[
+ {bass:130.81,notes:[261.63,329.63,392,493.88],melody:[523.25,587.33,659.25,587.33]},
+ {bass:110,notes:[220,261.63,329.63,392],melody:[493.88,523.25,587.33,659.25]},
+ {bass:87.31,notes:[174.61,220,261.63,329.63],melody:[440,493.88,523.25,587.33]},
+ {bass:98,notes:[196,246.94,293.66,392],melody:[493.88,587.33,659.25,587.33]}
+];
+function todAudio(){
+ if(!todAudioCtx){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)throw new Error('Audio is not supported in this browser.');
+  todAudioCtx=new AC();
+  todMusicBus=todAudioCtx.createGain();todMusicBus.gain.value=.0001;
+  const comp=todAudioCtx.createDynamicsCompressor();comp.threshold.value=-22;comp.knee.value=18;comp.ratio.value=3;comp.attack.value=.012;comp.release.value=.24;
+  todMusicBus.connect(comp);comp.connect(todAudioCtx.destination);
+ }
+ if(todAudioCtx.state==='suspended')todAudioCtx.resume().catch(()=>{});
+ return todAudioCtx;
 }
-function todStartMusic(){const ctx=todAudio();todStopMusic();todChordIndex=0;todPlayChord();todMusicTimer=setInterval(todPlayChord,7000)}
+function todStopMusic(){
+ if(todMusicTimer){clearInterval(todMusicTimer);todMusicTimer=null}
+ if(todAudioCtx&&todMusicBus){const now=todAudioCtx.currentTime;todMusicBus.gain.cancelScheduledValues(now);todMusicBus.gain.setTargetAtTime(.0001,now,.12)}
+}
+function todMusicNote(freq,when,duration,volume=.12,wave='sine',cutoff=1800){
+ const ctx=todAudioCtx,o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+ o.type=wave;o.frequency.setValueAtTime(freq,when);f.type='lowpass';f.frequency.setValueAtTime(cutoff,when);f.Q.value=.45;
+ g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),when+.025);g.gain.setTargetAtTime(.0001,when+Math.max(.05,duration*.62),Math.max(.035,duration*.16));
+ o.connect(f);f.connect(g);g.connect(todMusicBus);o.start(when);o.stop(when+duration+.12);
+}
+function todMusicTick(){
+ if(!todAudioCtx||!todSoundOn||todAudioCtx.state!=='running')return;
+ const step=todMusicStep++,bar=Math.floor(step/8)%todMusicProgression.length,beat=step%8,part=todMusicProgression[bar],now=todAudioCtx.currentTime+.035;
+ const interval=.48;
+ // Soft bass pulse on each bar and a light, repeating broken-chord pattern.
+ if(beat===0||beat===4)todMusicNote(part.bass,now,.72,.075,'sine',420);
+ const chordIndex=[0,2,1,2,3,2,1,2][beat];
+ todMusicNote(part.notes[chordIndex],now,.42,.038,'triangle',1250);
+ // A restrained upper melody gives the loop a recognisable musical phrase.
+ if(beat===1||beat===3||beat===5||beat===7){
+  const mi=[0,1,2,1][Math.floor(beat/2)];
+  todMusicNote(part.melody[mi],now+.025,.34,.023,'sine',2100);
+ }
+}
+function todStartMusic(){
+ try{
+  const ctx=todAudio();if(!todSoundOn)return;
+  if(todMusicTimer)clearInterval(todMusicTimer);
+  const now=ctx.currentTime;todMusicBus.gain.cancelScheduledValues(now);todMusicBus.gain.setTargetAtTime(.42,now,.8);
+  todMusicStep=0;todMusicTick();todMusicTimer=setInterval(todMusicTick,480);
+ }catch(e){console.warn('Todduo music unavailable:',e)}
+}
 function todSfx(kind='tap'){
- if(!todSfxOn)return;const ctx=todAudio(),now=ctx.currentTime;
- const notes=kind==='send'?[660,880]:kind==='success'?[523.25,659.25,783.99]:kind==='select'?[440,554.37]:[520];
- notes.forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,now+i*.075);g.gain.setValueAtTime(.0001,now+i*.075);g.gain.exponentialRampToValueAtTime(.045,now+i*.075+.018);g.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.24);o.connect(g);g.connect(ctx.destination);o.start(now+i*.075);o.stop(now+i*.075+.26)});
+ if(!todSfxOn)return;
+ try{
+  const ctx=todAudio(),now=ctx.currentTime;
+  const notes=kind==='send'?[660,880]:kind==='success'?[523.25,659.25,783.99]:kind==='select'?[440,554.37]:[520];
+  notes.forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,now+i*.075);g.gain.setValueAtTime(.0001,now+i*.075);g.gain.exponentialRampToValueAtTime(.025,now+i*.075+.018);g.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.2);o.connect(g);g.connect(ctx.destination);o.start(now+i*.075);o.stop(now+i*.075+.22)});
+ }catch(e){}
 }
 function initTodduoAudio(){
  try{todSoundOn=localStorage.getItem('todduo_sound')!=='off';todSfxOn=localStorage.getItem('todduo_sfx')!=='off'}catch(e){todSoundOn=true;todSfxOn=true}
