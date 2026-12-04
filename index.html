@@ -1286,7 +1286,7 @@ function renderNewGame(old){
    const shownOptions=guestMix?guestOptionsForHost(state.current_type,state.challenge_options):(state.challenge_options||[]);
    const optionSig=JSON.stringify(shownOptions);
    if($('options').dataset.signature!==optionSig){
-    $('options').innerHTML=shownOptions.map((o,i)=>'<div class="choice-card" data-choice-card="'+i+'"><div class="tag">OPTION 0'+(i+1)+'</div><div class="question-sticker">'+promptSticker(o.en,state.current_type)+'</div><div class="question">'+escapeHtml(o.en)+'</div>'+(o.bn?'<div class="translation">'+escapeHtml(o.bn)+'</div>':'')+'<button type="button" data-pick="'+i+'">REVIEW QUESTION</button></div>').join('');
+    $('options').innerHTML=shownOptions.map((o,i)=>'<div class="choice-card" data-choice-card="'+i+'"><div class="tag">OPTION 0'+(i+1)+'</div><div class="question-sticker">'+promptSticker(o.bn||o.en,state.current_type)+'</div><div class="question">'+escapeHtml(o.bn||o.en)+'</div><button type="button" data-pick="'+i+'">REVIEW QUESTION</button></div>').join('');
     $('options').dataset.signature=optionSig;
     document.querySelectorAll('#options [data-pick]').forEach(btn=>btn.onclick=()=>{
      const index=Number(btn.dataset.pick),card=btn.closest('.choice-card');
