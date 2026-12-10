@@ -1,0 +1,4 @@
+project_id = "todduo"
+
+[functions.prepare-prompt]
+verify_jwt = false
