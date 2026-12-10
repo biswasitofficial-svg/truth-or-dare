@@ -1,0 +1,38 @@
+name: Restore Todduo Supabase Backend
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_install:
+        description: Type INSTALL to deploy the backend to the Supabase project configured in repository secrets.
+        required: true
+        type: string
+jobs:
+  restore:
+    if: ${{ github.event.inputs.confirm_install == 'INSTALL' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Restore database and deploy Edge Function
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          TOD_BACKUP_KEY: ${{ secrets.TOD_BACKUP_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          : "${SUPABASE_DB_URL:?Missing SUPABASE_DB_URL secret}"
+          : "${SUPABASE_PROJECT_REF:?Missing SUPABASE_PROJECT_REF secret}"
+          : "${SUPABASE_ACCESS_TOKEN:?Missing SUPABASE_ACCESS_TOKEN secret}"
+          : "${TOD_BACKUP_KEY:?Missing TOD_BACKUP_KEY secret}"
+          : "${GEMINI_API_KEY:?Missing GEMINI_API_KEY secret}"
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/backup/schema.sql
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -v backup_key="$TOD_BACKUP_KEY" -f supabase/backup/restore-data.sql
+          supabase login --token "$SUPABASE_ACCESS_TOKEN"
+          supabase functions deploy prepare-prompt --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt
+          supabase secrets set GEMINI_API_KEY="$GEMINI_API_KEY" --project-ref "$SUPABASE_PROJECT_REF"
