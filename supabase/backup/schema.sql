@@ -1,4 +1,9 @@
--- TOD backend schema backup. Apply to a fresh Supabase project.\nBEGIN;\nCREATE SCHEMA IF NOT EXISTS extensions;\nCREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;\nCREATE TABLE IF NOT EXISTS public.tod_rooms (\n  id uuid DEFAULT gen_random_uuid() NOT NULL,
+-- TOD backend schema backup. Apply to a fresh Supabase project.
+BEGIN;
+CREATE SCHEMA IF NOT EXISTS extensions;
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+CREATE TABLE IF NOT EXISTS public.tod_rooms (
+  id uuid DEFAULT gen_random_uuid() NOT NULL,
   code text NOT NULL,
   host_name text NOT NULL,
   guest_name text,
@@ -49,9 +54,11 @@
   CONSTRAINT tod_rooms_current_turn_check CHECK (current_turn = ANY (ARRAY['host'::text, 'guest'::text])),
   CONSTRAINT tod_rooms_current_type_check CHECK (current_type = ANY (ARRAY['truth'::text, 'dare'::text])),
   CONSTRAINT tod_rooms_game_style_check CHECK (game_style = ANY (ARRAY['friendly'::text, 'couple'::text])),
-  CONSTRAINT tod_rooms_pkey PRIMARY KEY (id)\n);
+  CONSTRAINT tod_rooms_pkey PRIMARY KEY (id)
+);
 
-CREATE TABLE IF NOT EXISTS public.tod_challenges (\n  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+CREATE TABLE IF NOT EXISTS public.tod_challenges (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
   room_id uuid NOT NULL,
   challenge_type text NOT NULL,
   prompt text NOT NULL,
@@ -62,9 +69,11 @@ CREATE TABLE IF NOT EXISTS public.tod_challenges (\n  id bigint GENERATED ALWAYS
   CONSTRAINT tod_challenges_challenge_type_check CHECK (challenge_type = ANY (ARRAY['truth'::text, 'dare'::text])),
   CONSTRAINT tod_challenges_pkey PRIMARY KEY (id),
   CONSTRAINT tod_challenges_prompt_check CHECK (char_length(prompt) >= 1 AND char_length(prompt) <= 500),
-  CONSTRAINT tod_challenges_room_id_fkey FOREIGN KEY (room_id) REFERENCES tod_rooms(id) ON DELETE CASCADE\n);
+  CONSTRAINT tod_challenges_room_id_fkey FOREIGN KEY (room_id) REFERENCES tod_rooms(id) ON DELETE CASCADE
+);
 
-CREATE TABLE IF NOT EXISTS public.tod_messages (\n  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+CREATE TABLE IF NOT EXISTS public.tod_messages (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
   room_id uuid NOT NULL,
   sender_role text NOT NULL,
   body text NOT NULL,
@@ -76,10 +85,19 @@ CREATE TABLE IF NOT EXISTS public.tod_messages (\n  id bigint GENERATED ALWAYS A
   CONSTRAINT tod_messages_body_check CHECK (char_length(body) <= 2000 AND (char_length(body) >= 1 OR attachment_id IS NOT NULL)),
   CONSTRAINT tod_messages_pkey PRIMARY KEY (id),
   CONSTRAINT tod_messages_room_id_fkey FOREIGN KEY (room_id) REFERENCES tod_rooms(id) ON DELETE CASCADE,
-  CONSTRAINT tod_messages_sender_role_check CHECK (sender_role = ANY (ARRAY['host'::text, 'guest'::text]))\n);\n\nCREATE INDEX tod_challenges_room_type_idx ON public.tod_challenges USING btree (room_id, challenge_type);
-CREATE INDEX tod_messages_room_created_idx ON public.tod_messages USING btree (room_id, created_at DESC);\n\nALTER TABLE public.tod_challenges ENABLE ROW LEVEL SECURITY;
+  CONSTRAINT tod_messages_sender_role_check CHECK (sender_role = ANY (ARRAY['host'::text, 'guest'::text]))
+);
+
+CREATE INDEX tod_challenges_room_type_idx ON public.tod_challenges USING btree (room_id, challenge_type);
+CREATE INDEX tod_messages_room_created_idx ON public.tod_messages USING btree (room_id, created_at DESC);
+
+ALTER TABLE public.tod_challenges ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tod_messages ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.tod_rooms ENABLE ROW LEVEL SECURITY;\n\n\n\nCREATE OR REPLACE FUNCTION public.tod_choose_challenge(p_code text, p_token text, p_type text)
+ALTER TABLE public.tod_rooms ENABLE ROW LEVEL SECURITY;
+
+
+
+CREATE OR REPLACE FUNCTION public.tod_choose_challenge(p_code text, p_token text, p_type text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -805,7 +823,11 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'kind', p_kind, 'evidence_id', v_id, 'mime', v_mime);
 END
 $function$
-\n\nCREATE TRIGGER tod_rooms_context_adapt BEFORE UPDATE ON tod_rooms FOR EACH ROW EXECUTE FUNCTION tod_rooms_context_trigger();\n\nGRANT DELETE ON TABLE public.tod_challenges TO service_role;
+
+
+CREATE TRIGGER tod_rooms_context_adapt BEFORE UPDATE ON tod_rooms FOR EACH ROW EXECUTE FUNCTION tod_rooms_context_trigger();
+
+GRANT DELETE ON TABLE public.tod_challenges TO service_role;
 GRANT INSERT ON TABLE public.tod_challenges TO service_role;
 GRANT MAINTAIN ON TABLE public.tod_challenges TO service_role;
 GRANT REFERENCES ON TABLE public.tod_challenges TO service_role;
@@ -828,7 +850,9 @@ GRANT REFERENCES ON TABLE public.tod_rooms TO service_role;
 GRANT SELECT ON TABLE public.tod_rooms TO service_role;
 GRANT TRIGGER ON TABLE public.tod_rooms TO service_role;
 GRANT TRUNCATE ON TABLE public.tod_rooms TO service_role;
-GRANT UPDATE ON TABLE public.tod_rooms TO service_role;\n\nGRANT EXECUTE ON FUNCTION tod_choose_challenge(text,text,text) TO service_role;
+GRANT UPDATE ON TABLE public.tod_rooms TO service_role;
+
+GRANT EXECUTE ON FUNCTION tod_choose_challenge(text,text,text) TO service_role;
 GRANT EXECUTE ON FUNCTION tod_create_room(text,text) TO anon;
 GRANT EXECUTE ON FUNCTION tod_create_room(text,text) TO service_role;
 GRANT EXECUTE ON FUNCTION tod_finish_turn(text,text,text) TO anon;
@@ -894,4 +918,120 @@ REVOKE ALL ON FUNCTION tod_set_preferences(text,text,text,text[]) FROM PUBLIC, a
 REVOKE ALL ON FUNCTION tod_skip_turn(text,text) FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION tod_start_game(text,text) FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION tod_submit_answer(text,text,text) FROM PUBLIC, anon, authenticated, service_role;
-REVOKE ALL ON FUNCTION tod_upload_evidence(text,text,text,text,text) FROM PUBLIC, anon, authenticated, service_role;\n\n\nCOMMIT;\n
+REVOKE ALL ON FUNCTION tod_upload_evidence(text,text,text,text,text) FROM PUBLIC, anon, authenticated, service_role;
+
+
+
+-- Private helper required by tod_select_prompt. Keep the private schema unexposed.
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION private.tod_build_followups(p_prompt text, p_answer text, p_topic text, p_depth integer, p_environment text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+ v_topic text := coalesce(p_topic,'');
+ v_depth integer := greatest(coalesce(p_depth,0),0);
+ v_env text := coalesce(p_environment,'indoor');
+ q1 text; q2 text; q3 text;
+begin
+ if coalesce(trim(p_answer),'')='' or v_depth=0 then
+  if v_env='outdoor' then
+   q1:='এই খোলা পরিবেশে এখন কোন জায়গাটায় একটু সময় কাটাতে সবচেয়ে ভালো লাগবে?';
+   q2:='চারপাশে যা দেখছ, তার মধ্যে কোন জিনিসটা তোমার সবচেয়ে বেশি নজর কাড়ছে?';
+   q3:='এই জায়গাটাকে মনে রাখার মতো করতে আমরা ছোট্ট কী করতে পারি?';
+  elsif v_env='public' then
+   q1:='এখানে আশেপাশে মানুষজন আছে—তাই দুজনের জন্য স্বাভাবিক আর সুন্দর কী করা যায়?';
+   q2:='এই জায়গার কোন দিকটা তোমার ভালো লাগছে, আর কেন?';
+   q3:='এখান থেকে যাওয়ার আগে দুজন মিলে কী ছোট্ট স্মৃতি বানানো যায়?';
+  else
+   q1:='এই ঘরের পরিবেশে এখন সবচেয়ে আরামদায়ক কী করতে ইচ্ছে করছে?';
+   q2:='এখানে বসে গল্প, গান, নাকি সিনেমা—কোনটা বেশি মানাবে?';
+   q3:='এই মুহূর্তটাকে একটু বিশেষ করতে ছোট্ট কী করা যায়?';
+  end if;
+ elsif v_topic='cozy_evening' then
+  if v_depth=1 then
+   q1:='সিনেমা আর চা—দুটোই উপভোগ করতে চাইবে, নাকি পাশে থাকা মানুষটার দিকেও আলাদা করে খেয়াল রাখতে?';
+   q2:='চায়ের কাপে গল্প করতে বেশি ভালো লাগবে, নাকি সিনেমায় ডুবে থাকতে?';
+   q3:='সিনেমাটা দুজনে মিলে বেছে নেবে, নাকি একজন আরেকজনকে সারপ্রাইজ দেবে?';
+  elsif v_depth=2 then
+   q1:='তাহলে পাশে থাকা মানুষটার সঙ্গে কেমন একটা বিশেষ মুহূর্ত তৈরি করতে চাইবে?';
+   q2:='সেই সময়টা বেশি গল্পে কাটবে, নাকি পাশাপাশি চুপচাপ থাকলেও ভালো লাগবে?';
+   q3:='সিনেমা থামিয়ে কোন বিষয়টা নিয়ে তার সঙ্গে কথা বলতে ইচ্ছে করবে?';
+  else
+   q1:='সেই মুহূর্তে ঠিক কী করতে ইচ্ছে করবে—গল্প, পাশাপাশি চুপচাপ থাকা, নাকি অন্য কিছু?';
+   q2:='তার জন্য ছোট্ট কী করলে মুহূর্তটা আরও সুন্দর হয়ে উঠবে?';
+   q3:='ওই সময় তাকে কোন কথাটা বলতে বা কোন অনুভূতিটা বোঝাতে চাইবে?';
+  end if;
+ elsif v_topic='connection' then
+  if v_depth=1 then
+   q1:='তাহলে পাশে থাকা মানুষটার সঙ্গে কোন বিশেষ মুহূর্তটা তৈরি করতে চাইবে?';
+   q2:='তার সঙ্গে প্রথমে কী করতে ইচ্ছে করবে—গল্প, হাসাহাসি, নাকি একসঙ্গে কোথাও সময় কাটানো?';
+   q3:='সেই মুহূর্তটা শান্ত হবে, মজার হবে, নাকি একটু রোমান্টিক?';
+  elsif v_depth=2 then
+   q1:='তুমি যে মুহূর্তটার কথা ভাবছ, সেখানে ঠিক কী ঘটবে?';
+   q2:='সেই সময়টা কোথায় হলে তোমার সবচেয়ে ভালো লাগবে—এখানে, বাইরে, নাকি অন্য কোথাও?';
+   q3:='সেই মুহূর্তে তুমি কীভাবে বুঝিয়ে দেবে যে মানুষটা তোমার কাছে গুরুত্বপূর্ণ?';
+  else
+   q1:='ওই মুহূর্তে তুমি কী বলতে বা করতে চাইবে—একটু খুলে বলো?';
+   q2:='তার কাছ থেকে কী ধরনের প্রতিক্রিয়া পেলে মুহূর্তটা তোমার কাছে পূর্ণ মনে হবে?';
+   q3:='এটার মধ্যে কোন ছোট্ট ব্যাপারটা তোমার কাছে সবচেয়ে বিশেষ?';
+  end if;
+ elsif v_topic='music' then
+  if v_depth=1 then
+   q1:='গানটা একা শুনতে ভালো লাগবে, নাকি কারও সঙ্গে এই মুহূর্তটা ভাগ করে নিতে?';
+   q2:='এই মুডের সঙ্গে কোন ধরনের গান সবচেয়ে মানাবে?';
+   q3:='একটা গান কাউকে শোনাতে হলে কোন গানটা বেছে নেবে?';
+  else
+   q1:='গানটা শোনার সময় তোমার মনে কী ধরনের দৃশ্য বা স্মৃতি আসে?';
+   q2:='এই গানটা কারও সঙ্গে শেয়ার করলে তাকে কী বলতে ইচ্ছে করবে?';
+   q3:='এই মুডটা ধরে রাখতে এরপর কী করতে চাইবে?';
+  end if;
+ elsif v_topic='travel' then
+  if v_depth=1 then
+   q1:='ওই জায়গায় গেলে প্রথমে কোন জিনিসটা দেখতে বা করতে চাইবে?';
+   q2:='সেখানে একা যেতে ভালো লাগবে, নাকি পছন্দের কাউকে সঙ্গে নিতে?';
+   q3:='সেই জায়গায় একটা দিন কাটালে দিনটা কীভাবে সাজাবে?';
+  else
+   q1:='সেখানে কার সঙ্গে যেতে চাইবে, আর কেন তাকেই বেছে নেবে?';
+   q2:='সেই ভ্রমণের সবচেয়ে মনে রাখার মতো মুহূর্তটা কী হতে পারে?';
+   q3:='ফিরে এসে কোন স্মৃতিটা সবচেয়ে বেশি মনে রাখতে চাইবে?';
+  end if;
+ elsif v_topic='food' then
+  if v_depth=1 then
+   q1:='এই খাবারটা কারও সঙ্গে ভাগ করে খেতে চাইবে, নাকি নিজের মতো উপভোগ করতে?';
+   q2:='খাবারের সঙ্গে গল্প, গান, নাকি সিনেমা—কোনটা চাইবে?';
+   q3:='কাউকে এই খাবার খাওয়াতে হলে কাকে আর কোথায় নিয়ে যাবে?';
+  else
+   q1:='একসঙ্গে খেতে বসলে কী নিয়ে কথা বলতে সবচেয়ে ভালো লাগবে?';
+   q2:='এই খাবারের সঙ্গে কোন ছোট্ট আয়োজনটা মুহূর্তটাকে সুন্দর করবে?';
+   q3:='পরেরবার কাকে নিয়ে এমন একটা মুহূর্ত তৈরি করতে চাইবে?';
+  end if;
+ else
+  if v_depth=1 then
+   q1:='তুমি যেটার কথা বললে, সেটার কোন দিকটা তোমার কাছে সবচেয়ে গুরুত্বপূর্ণ?';
+   q2:='এটা কারও সঙ্গে ভাগ করে নিতে চাইবে, নাকি নিজের মতো করেই উপভোগ করবে?';
+   q3:='এটা বাস্তবে করতে পারলে প্রথম ছোট্ট পদক্ষেপটা কী হবে?';
+  elsif v_depth=2 then
+   q1:='সেই অভিজ্ঞতার সবচেয়ে সুন্দর অংশটা কেমন হবে বলে মনে হয়?';
+   q2:='কেউ পাশে থাকলে কীভাবে সে মুহূর্তটাকে আরও ভালো করতে পারে?';
+   q3:='এটার মধ্যে কোন বিষয়টা তুমি সবচেয়ে বেশি অনুভব করতে চাইবে?';
+  else
+   q1:='আরও একটু নির্দিষ্ট করে বললে, ঠিক কী ঘটতে চাইবে?';
+   q2:='সেই সময় তোমার কাছে সবচেয়ে গুরুত্বপূর্ণ অনুভূতিটা কী হবে?';
+   q3:='এটা সত্যি হলে তুমি কীভাবে বুঝবে যে মুহূর্তটা তোমার মনের মতো হয়েছে?';
+  end if;
+ end if;
+ return jsonb_build_array(
+  jsonb_build_object('en',q1,'bn',q1,'adaptive',true,'topic',v_topic,'depth',v_depth),
+  jsonb_build_object('en',q2,'bn',q2,'adaptive',true,'topic',v_topic,'depth',v_depth),
+  jsonb_build_object('en',q3,'bn',q3,'adaptive',true,'topic',v_topic,'depth',v_depth)
+ );
+end;
+$function$
+
+REVOKE ALL ON FUNCTION private.tod_build_followups(text, text, text, integer, text) FROM PUBLIC, anon, authenticated, service_role;
+
+COMMIT;
