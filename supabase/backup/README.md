@@ -3,7 +3,7 @@
 Portable backend snapshot of Todduo from the shared Supabase project.
 
 ## Included
-- 3 public tables, constraints, indexes, RLS enablement, role grants and 21 RPC functions.
+- 3 public tables, constraints, indexes, RLS enablement, role grants and 21 public RPC functions plus the private helper `private.tod_build_followups`.
 - Production data: 33 rooms, 121 chat messages and 3 challenge records.
 - The `prepare-prompt` Edge Function source is in `supabase/functions/prepare-prompt/index.ts`.
 - No Todduo-specific Storage buckets or Storage objects were found in the source project.
