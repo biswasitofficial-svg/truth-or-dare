@@ -8,7 +8,7 @@
     "tod_challenges": 3
   },
   "total_rows": 157,
-  "functions": 21,
+  "functions": 22,
   "triggers": 1,
   "encrypted_data": true,
   "encryption": "PGP symmetric encryption, AES-256, pgcrypto",
@@ -17,5 +17,8 @@
     "prepare-prompt"
   ],
   "storage_buckets": 0,
-  "storage_objects": 0
+  "storage_objects": 0,
+  "private_helpers": [
+    "private.tod_build_followups"
+  ]
 }
