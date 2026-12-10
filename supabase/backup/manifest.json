@@ -1,0 +1,21 @@
+{
+  "backup_name": "Todduo Supabase backend",
+  "source_project_ref": "howlgoylhbuorzlojpaj",
+  "snapshot_date": "2026-12-10",
+  "tables": {
+    "tod_rooms": 33,
+    "tod_messages": 121,
+    "tod_challenges": 3
+  },
+  "total_rows": 157,
+  "functions": 21,
+  "triggers": 1,
+  "encrypted_data": true,
+  "encryption": "PGP symmetric encryption, AES-256, pgcrypto",
+  "backup_key_stored_in_repository": false,
+  "edge_functions": [
+    "prepare-prompt"
+  ],
+  "storage_buckets": 0,
+  "storage_objects": 0
+}
